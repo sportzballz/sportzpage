@@ -1,9 +1,10 @@
+import json
 from datetime import date
 from pathlib import Path
 
 import chess
 
-from src.puzzles.generator import puzzle_page, render_puzzle_page
+from src.puzzles.generator import JOKE_LIBRARY, puzzle_page, render_puzzle_page
 
 
 def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
@@ -16,6 +17,14 @@ def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
     assert first["cryptogram"]["encoded"] != first["cryptogram"]["answer"]
     assert first["cryptogram"] != following["cryptogram"]
     assert first["joke"] == repeated["joke"]
+
+
+def test_original_joke_library_covers_a_full_year_without_duplicates() -> None:
+    jokes = json.loads(JOKE_LIBRARY.read_text(encoding="utf-8"))["jokes"]
+    identities = {(joke["setup"].lower(), joke["punchline"].lower()) for joke in jokes}
+
+    assert len(jokes) == 365
+    assert len(identities) == 365
 
 
 def test_chess_puzzle_has_exactly_one_checkmate() -> None:

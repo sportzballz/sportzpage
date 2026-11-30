@@ -1,0 +1,1832 @@
+{
+  "title": "The Daily Sports Page Original Joke Library",
+  "source": "Original copy generated for TDSP and reviewed before publication",
+  "count": 365,
+  "jokes": [
+    {
+      "id": 1,
+      "setup": "Why did the soccer ball take a break after practice?",
+      "punchline": "It needed a quiet moment between all the kicks."
+    },
+    {
+      "id": 2,
+      "setup": "What did the sandwich say to the lunchbox?",
+      "punchline": "Thanks for keeping me together today."
+    },
+    {
+      "id": 3,
+      "setup": "How does a librarian play baseball?",
+      "punchline": "She always checks out the perfect book in the lineup."
+    },
+    {
+      "id": 4,
+      "setup": "Why did the pencil join the puzzle club?",
+      "punchline": "It wanted to sharpen its problem-solving."
+    },
+    {
+      "id": 5,
+      "setup": "What happened when the bicycle tried to tell a joke?",
+      "punchline": "It stalled for a moment, then pedaled on."
+    },
+    {
+      "id": 6,
+      "setup": "Where do socks go during a thunderstorm?",
+      "punchline": "To the drawer, where it's cozy and safe."
+    },
+    {
+      "id": 7,
+      "setup": "Why did the crossword bring a magnifying glass to class?",
+      "punchline": "To study every clue closely."
+    },
+    {
+      "id": 8,
+      "setup": "What does a cloud take to the meeting?",
+      "punchline": "A light agenda and a sprinkle of ideas."
+    },
+    {
+      "id": 9,
+      "setup": "Why did the student bring a ruler to recess?",
+      "punchline": "To measure how far the fun could go."
+    },
+    {
+      "id": 10,
+      "setup": "How do penguins keep score in a game?",
+      "punchline": "They waddlezone the leaderboard."
+    },
+    {
+      "id": 11,
+      "setup": "Why did the travel map blush?",
+      "punchline": "Because it revealed all its hidden routes."
+    },
+    {
+      "id": 12,
+      "setup": "What did the tennis ball write in its diary?",
+      "punchline": "Today I bounced back from everything."
+    },
+    {
+      "id": 13,
+      "setup": "How does a grocery list practice patience?",
+      "punchline": "It waits quietly until the cart arrives."
+    },
+    {
+      "id": 14,
+      "setup": "Why did the calendar apply for a job?",
+      "punchline": "It had plenty of dates to offer."
+    },
+    {
+      "id": 15,
+      "setup": "What do sneakers say when they start a race?",
+      "punchline": "Let's take this one step at a time."
+    },
+    {
+      "id": 16,
+      "setup": "Why did the tomato bring a notepad to the picnic?",
+      "punchline": "To ketchup on important ideas."
+    },
+    {
+      "id": 17,
+      "setup": "Why do pencils make good listeners?",
+      "punchline": "They take notes without interrupting."
+    },
+    {
+      "id": 18,
+      "setup": "What did the snowflake tell the mailbox?",
+      "punchline": "I'll drop by and cover your day."
+    },
+    {
+      "id": 19,
+      "setup": "How do newspapers congratulate a team?",
+      "punchline": "With a front-page high five."
+    },
+    {
+      "id": 20,
+      "setup": "Why did the alarm clock sign up for school?",
+      "punchline": "It wanted to learn how to be punctual."
+    },
+    {
+      "id": 21,
+      "setup": "What did the cookie do at practice?",
+      "punchline": "It worked on its crumble control."
+    },
+    {
+      "id": 22,
+      "setup": "Why did the map carry a small umbrella?",
+      "punchline": "For unexpected showers along the route."
+    },
+    {
+      "id": 23,
+      "setup": "How does a blender celebrate a goal?",
+      "punchline": "With a smooth victory spin."
+    },
+    {
+      "id": 24,
+      "setup": "Why did the student eat lunch with a compass?",
+      "punchline": "To always find their way back to the sandwich."
+    },
+    {
+      "id": 25,
+      "setup": "What did the kite say to the wind?",
+      "punchline": "Thanks for lifting my spirits."
+    },
+    {
+      "id": 26,
+      "setup": "Why did the puzzle put on glasses?",
+      "punchline": "To see how the pieces fit together."
+    },
+    {
+      "id": 27,
+      "setup": "How does a radio cheer for the home team?",
+      "punchline": "It broadcasts loud applause."
+    },
+    {
+      "id": 28,
+      "setup": "Why did the backpack join the orchestra?",
+      "punchline": "It wanted to carry the rhythm."
+    },
+    {
+      "id": 29,
+      "setup": "What do carrots do at a spelling bee?",
+      "punchline": "They root for good letters."
+    },
+    {
+      "id": 30,
+      "setup": "Why did the lake write a note to the hikers?",
+      "punchline": "Please bring your reflection along."
+    },
+    {
+      "id": 31,
+      "setup": "How did the umbrella respond to bad weather news?",
+      "punchline": "By opening with supportive coverage."
+    },
+    {
+      "id": 32,
+      "setup": "Why did the paper airplane practice interviews?",
+      "punchline": "It wanted to land a great job."
+    },
+    {
+      "id": 33,
+      "setup": "What did the calculator say after the test?",
+      "punchline": "That was a sum-thing else."
+    },
+    {
+      "id": 34,
+      "setup": "Why did the calendar go to art class?",
+      "punchline": "To make each month more colorful."
+    },
+    {
+      "id": 35,
+      "setup": "How does a gym locker share secrets?",
+      "punchline": "It keeps them under lock and key."
+    },
+    {
+      "id": 36,
+      "setup": "Why did the snowman join the chess club?",
+      "punchline": "He liked cool strategic moves."
+    },
+    {
+      "id": 37,
+      "setup": "What does toast do before a big presentation?",
+      "punchline": "It warms up with a little buttering."
+    },
+    {
+      "id": 38,
+      "setup": "Why did the map refuse to get lost?",
+      "punchline": "It had a strong sense of direction."
+    },
+    {
+      "id": 39,
+      "setup": "How does a stew solve a mystery?",
+      "punchline": "By simmering until everything makes sense."
+    },
+    {
+      "id": 40,
+      "setup": "Why did the stapler enroll in drama class?",
+      "punchline": "To improve its binding performances."
+    },
+    {
+      "id": 41,
+      "setup": "What did the fence say to the garden?",
+      "punchline": "I'm here to keep things in order."
+    },
+    {
+      "id": 42,
+      "setup": "Why did the baseball glove learn to dance?",
+      "punchline": "So it could catch the rhythm."
+    },
+    {
+      "id": 43,
+      "setup": "How do shoelaces make friends?",
+      "punchline": "They tie relationships together."
+    },
+    {
+      "id": 44,
+      "setup": "Why did the mailbox start a journal?",
+      "punchline": "To keep track of delivered smiles."
+    },
+    {
+      "id": 45,
+      "setup": "What did the muffin tell the baker?",
+      "punchline": "Thanks for helping me rise to the occasion."
+    },
+    {
+      "id": 46,
+      "setup": "Why did the student bring a flashlight to the reading club?",
+      "punchline": "To shed light on the plot twists."
+    },
+    {
+      "id": 47,
+      "setup": "How does a mountain congratulate hikers?",
+      "punchline": "By giving them a peak experience."
+    },
+    {
+      "id": 48,
+      "setup": "Why did the compass become a teacher?",
+      "punchline": "It loved showing others the right direction."
+    },
+    {
+      "id": 49,
+      "setup": "What did the sandwich say to the salad?",
+      "punchline": "Let's toss ideas and stay fresh."
+    },
+    {
+      "id": 50,
+      "setup": "Why did the alarm clock start a podcast?",
+      "punchline": "To wake listeners with bright conversation."
+    },
+    {
+      "id": 51,
+      "setup": "How does a kite stay calm in gusts?",
+      "punchline": "By holding onto its purpose."
+    },
+    {
+      "id": 52,
+      "setup": "What did the pencil sharpener say after practice?",
+      "punchline": "I'm ready for the next point."
+    },
+    {
+      "id": 53,
+      "setup": "Why did the sneakers subscribe to the news?",
+      "punchline": "They liked staying up to date on runs."
+    },
+    {
+      "id": 54,
+      "setup": "How do spoons behave at a picnic?",
+      "punchline": "They stick together for dessert duty."
+    },
+    {
+      "id": 55,
+      "setup": "Why did the journal join the team huddle?",
+      "punchline": "It wanted to record every assist."
+    },
+    {
+      "id": 56,
+      "setup": "What did the map tell the lost hat?",
+      "punchline": "Follow me, I know the way home."
+    },
+    {
+      "id": 57,
+      "setup": "Why did the baseball bat enroll in yoga?",
+      "punchline": "To find its perfect swing and balance."
+    },
+    {
+      "id": 58,
+      "setup": "How does a loaf of bread handle criticism?",
+      "punchline": "By taking it and turning it into crumbs of wisdom."
+    },
+    {
+      "id": 59,
+      "setup": "Why did the puzzle piece call the others?",
+      "punchline": "It had found a missing friend."
+    },
+    {
+      "id": 60,
+      "setup": "What did the bench say during halftime?",
+      "punchline": "Take a seat and enjoy the break."
+    },
+    {
+      "id": 61,
+      "setup": "Why did the pencil case win an award?",
+      "punchline": "For keeping everything organized under pressure."
+    },
+    {
+      "id": 62,
+      "setup": "How do trains stay polite at crossings?",
+      "punchline": "They always give way to the timetable."
+    },
+    {
+      "id": 63,
+      "setup": "Why did the dictionary go on a picnic?",
+      "punchline": "To bring new words to the table."
+    },
+    {
+      "id": 64,
+      "setup": "What did the scissors whisper to the paper?",
+      "punchline": "Don't worry, I'll make a clean cut."
+    },
+    {
+      "id": 65,
+      "setup": "Why did the umbrella practice public speaking?",
+      "punchline": "It wanted to cover every angle confidently."
+    },
+    {
+      "id": 66,
+      "setup": "How does a lamp celebrate a good idea?",
+      "punchline": "By shining a little brighter."
+    },
+    {
+      "id": 67,
+      "setup": "Why did the bus driver write a story?",
+      "punchline": "To share all the routes of their day."
+    },
+    {
+      "id": 68,
+      "setup": "What did the ice cream say to the sun?",
+      "punchline": "I'll melt for your warm compliments."
+    },
+    {
+      "id": 69,
+      "setup": "Why did the notebook always win debates?",
+      "punchline": "It had notes to back every point."
+    },
+    {
+      "id": 70,
+      "setup": "How does a clock apologize to latecomers?",
+      "punchline": "It offers a second hand to help."
+    },
+    {
+      "id": 71,
+      "setup": "Why did the whistle join the choir?",
+      "punchline": "To add a sharp note to the harmony."
+    },
+    {
+      "id": 72,
+      "setup": "What did the kettle tell the teacup?",
+      "punchline": "Let's steep in good conversation."
+    },
+    {
+      "id": 73,
+      "setup": "Why did the mailbox practice manners?",
+      "punchline": "It wanted to deliver polite surprises."
+    },
+    {
+      "id": 74,
+      "setup": "Why did the stapler take a day off?",
+      "punchline": "It wanted to stop binding and enjoy some looseleaf time."
+    },
+    {
+      "id": 75,
+      "setup": "What does a snowman pack for a short trip?",
+      "punchline": "A scarf, a smile, and extra icicle polish."
+    },
+    {
+      "id": 76,
+      "setup": "Why did the notebook sit by the window at lunch?",
+      "punchline": "It wanted fresh ideas and a good view for doodles."
+    },
+    {
+      "id": 77,
+      "setup": "How does a pencil calm down before spelling bee?",
+      "punchline": "It takes deep strokes and sharpens its focus."
+    },
+    {
+      "id": 78,
+      "setup": "What did the sandwich tell the traveling apple?",
+      "punchline": "Bring a snack passport; taste travels faster together."
+    },
+    {
+      "id": 79,
+      "setup": "Why did the runner bring a bookmark to practice?",
+      "punchline": "To mark the best mile for tomorrow's chapter."
+    },
+    {
+      "id": 80,
+      "setup": "How do spoons start a parade at the picnic?",
+      "punchline": "They clink in rhythm and scoop up the applause."
+    },
+    {
+      "id": 81,
+      "setup": "What does a baseball bat say after a good game?",
+      "punchline": "That was a swing worth remembering."
+    },
+    {
+      "id": 82,
+      "setup": "Why did the kitten study the Sunday paper?",
+      "punchline": "It liked the section on sunbeams and naps."
+    },
+    {
+      "id": 83,
+      "setup": "What do hiking boots say to tired feet?",
+      "punchline": "We carried you; now you carry memories."
+    },
+    {
+      "id": 84,
+      "setup": "Why did the map smile at the compass?",
+      "punchline": "They agreed every direction looks like tomorrow's adventure."
+    },
+    {
+      "id": 85,
+      "setup": "How does a loaf of bread prepare for a test?",
+      "punchline": "It reviews its recipe and stays well toasted."
+    },
+    {
+      "id": 86,
+      "setup": "What did the calendar whisper to Monday?",
+      "punchline": "Hang on—your best page is coming soon."
+    },
+    {
+      "id": 87,
+      "setup": "Why did the librarian bring gum to the library?",
+      "punchline": "To stick to the reading plan—quietly."
+    },
+    {
+      "id": 88,
+      "setup": "How did the kite pass its math quiz?",
+      "punchline": "It graphically rose to the top."
+    },
+    {
+      "id": 89,
+      "setup": "Why did the backpack volunteer at school events?",
+      "punchline": "It loved carrying the team's enthusiasm."
+    },
+    {
+      "id": 90,
+      "setup": "What do pears do at a spelling bee?",
+      "punchline": "They pair up and spell out sweet words."
+    },
+    {
+      "id": 91,
+      "setup": "Why did the clock offer advice to latecomers?",
+      "punchline": "It had plenty of hands-on experience."
+    },
+    {
+      "id": 92,
+      "setup": "How does a hotel towel celebrate a win?",
+      "punchline": "It takes a victory fold and fluffs with pride."
+    },
+    {
+      "id": 93,
+      "setup": "What did the bicycle helmet say to the helmetless idea?",
+      "punchline": "A little cover makes adventure safer."
+    },
+    {
+      "id": 94,
+      "setup": "Why did the sandwich bring a pencil to lunch?",
+      "punchline": "To draw out its layers before tasting."
+    },
+    {
+      "id": 95,
+      "setup": "How do squirrels prepare for public speaking?",
+      "punchline": "They rehearse nut facts and collect applause."
+    },
+    {
+      "id": 96,
+      "setup": "What did the umbrella tell the drizzle?",
+      "punchline": "I’ve got you covered—no need to spread out."
+    },
+    {
+      "id": 97,
+      "setup": "Why did the school bus hum a tune?",
+      "punchline": "To keep its passengers on the right note."
+    },
+    {
+      "id": 98,
+      "setup": "How does a pair of cleats relax after practice?",
+      "punchline": "They kick off their worries and air out."
+    },
+    {
+      "id": 99,
+      "setup": "What did the sandwich planner write in its notebook?",
+      "punchline": "Layered goals and a spread-out timetable."
+    },
+    {
+      "id": 100,
+      "setup": "Why did the sketchbook blush at the museum?",
+      "punchline": "It felt inspired by so many fine lines."
+    },
+    {
+      "id": 101,
+      "setup": "How does a snow shovel give compliments?",
+      "punchline": "It says, 'You’ve cleared the way for others.'"
+    },
+    {
+      "id": 102,
+      "setup": "What did the travel mug promise the commuter?",
+      "punchline": "Warmth through traffic and a reliable morning grin."
+    },
+    {
+      "id": 103,
+      "setup": "Why did the tennis ball start journaling?",
+      "punchline": "To keep track of every bounce and bright moment."
+    },
+    {
+      "id": 104,
+      "setup": "How does a pencil case show kindness?",
+      "punchline": "By holding on to extra erasers for friends."
+    },
+    {
+      "id": 105,
+      "setup": "What did the sandwich say to the salad at recess?",
+      "punchline": "See you after gym for a balanced reunion."
+    },
+    {
+      "id": 106,
+      "setup": "Why did the broom sign up for a race?",
+      "punchline": "It wanted to sweep the competition gently."
+    },
+    {
+      "id": 107,
+      "setup": "How do newspapers cheer for local teams?",
+      "punchline": "With headlines that shine and stories that smile."
+    },
+    {
+      "id": 108,
+      "setup": "What did the map whisper to the lost hat?",
+      "punchline": "Follow the stitching home and you'll find your owner."
+    },
+    {
+      "id": 109,
+      "setup": "Why did the kite bring a notebook to the beach?",
+      "punchline": "To capture wind sketches and windy ideas."
+    },
+    {
+      "id": 110,
+      "setup": "How does a calculator applaud clever answers?",
+      "punchline": "It gives a neat round of sums and smiles."
+    },
+    {
+      "id": 111,
+      "setup": "What did the peanut butter say to the jam during practice?",
+      "punchline": "Stick with me and we'll spread success."
+    },
+    {
+      "id": 112,
+      "setup": "Why did the raincoat carry a tiny mirror?",
+      "punchline": "To check its smile before meeting the clouds."
+    },
+    {
+      "id": 113,
+      "setup": "How does a newspaper editor relax after work?",
+      "punchline": "By reading tomorrow's comics and sipping calm."
+    },
+    {
+      "id": 114,
+      "setup": "What did the playground bench say at halftime?",
+      "punchline": "I’ve got the best seat for cheering and catching breath."
+    },
+    {
+      "id": 115,
+      "setup": "Why did the cookie enroll in yoga?",
+      "punchline": "To learn how to crumble with grace."
+    },
+    {
+      "id": 116,
+      "setup": "How does a backpack show team spirit on game day?",
+      "punchline": "It packs extra energy and a matching ribbon."
+    },
+    {
+      "id": 117,
+      "setup": "What did the scarf tell the jacket at the door?",
+      "punchline": "Wrap up tight; the day looks friendly and bright."
+    },
+    {
+      "id": 118,
+      "setup": "Why did the calendar take a nap on Sunday?",
+      "punchline": "To recharge its pages for a busy week ahead."
+    },
+    {
+      "id": 119,
+      "setup": "How does a lamp celebrate a bright idea?",
+      "punchline": "It switches on and throws a tiny glow party."
+    },
+    {
+      "id": 120,
+      "setup": "What did the snackbox say to the hungry student?",
+      "punchline": "Open me; I have a study snack with a smile."
+    },
+    {
+      "id": 121,
+      "setup": "Why did the bird bring a pencil to choir practice?",
+      "punchline": "To jot down tunes that made its heart tweet."
+    },
+    {
+      "id": 122,
+      "setup": "How does a hockey puck politely exit the rink?",
+      "punchline": "It glides off with a friendly slide and wink."
+    },
+    {
+      "id": 123,
+      "setup": "What did the compass tell the nervous traveler?",
+      "punchline": "Point your heart forward and the path follows."
+    },
+    {
+      "id": 124,
+      "setup": "Why did the tomato join the school play?",
+      "punchline": "It wanted to be a supporting sauce on stage."
+    },
+    {
+      "id": 125,
+      "setup": "How does a pair of socks share secrets?",
+      "punchline": "They whisper between folds and keep each foot warm."
+    },
+    {
+      "id": 126,
+      "setup": "What did the travel pillow recommend on a long trip?",
+      "punchline": "Short naps, soft posture, and lots of daydream miles."
+    },
+    {
+      "id": 127,
+      "setup": "Why did the kettle keep a tiny notebook?",
+      "punchline": "To record every good idea that came to a boil."
+    },
+    {
+      "id": 128,
+      "setup": "How does a sandwich celebrate a teammate's goal?",
+      "punchline": "By cheering loudly and offering an extra bite."
+    },
+    {
+      "id": 129,
+      "setup": "What did the umbrella say to the sun after the storm?",
+      "punchline": "Nice to meet you again—nice and dry."
+    },
+    {
+      "id": 130,
+      "setup": "Why did the calculator sign up for a spelling class?",
+      "punchline": "To learn how to count its letters properly."
+    },
+    {
+      "id": 131,
+      "setup": "How do pens congratulate a finished essay?",
+      "punchline": "They write 'well done' in ink and pass the note."
+    },
+    {
+      "id": 132,
+      "setup": "What did the backpack tell the timid pencil?",
+      "punchline": "You belong with us—there's room for every idea."
+    },
+    {
+      "id": 133,
+      "setup": "Why did the commuter bring a small plant to work?",
+      "punchline": "To share fresh oxygen and a daily smile."
+    },
+    {
+      "id": 134,
+      "setup": "How does a radio find a lost song?",
+      "punchline": "It tunes around and hums until it finds the chorus."
+    },
+    {
+      "id": 135,
+      "setup": "What did the ice cream say to the melting sun?",
+      "punchline": "Don't worry—I'll make puddles into summer memories."
+    },
+    {
+      "id": 136,
+      "setup": "Why did the baseball wear sunglasses to practice?",
+      "punchline": "To look cool while catching bright fly balls."
+    },
+    {
+      "id": 137,
+      "setup": "How does a snowflake introduce itself?",
+      "punchline": "Unique and ready to land on friendly gloves."
+    },
+    {
+      "id": 138,
+      "setup": "What did the lunchbox promise the student's sandwich?",
+      "punchline": "I'll keep you safe until it's your time to shine."
+    },
+    {
+      "id": 139,
+      "setup": "Why did the dictionary bring a magnifier to class?",
+      "punchline": "To see big words in their best light."
+    },
+    {
+      "id": 140,
+      "setup": "How does a garden hose cheer on a sprinkler?",
+      "punchline": "By giving a supportive twist and a squeeze of water."
+    },
+    {
+      "id": 141,
+      "setup": "What did the travel guide say to the curious suitcase?",
+      "punchline": "Pack stories; we'll add the places to them."
+    },
+    {
+      "id": 142,
+      "setup": "Why did the tennis ball take voice lessons?",
+      "punchline": "So its serves would have better delivery."
+    },
+    {
+      "id": 143,
+      "setup": "How does a newspaper keep its secrets?",
+      "punchline": "It folds them gently and files them away."
+    },
+    {
+      "id": 144,
+      "setup": "What did the cookie say to the milk before the game?",
+      "punchline": "Dunk me for luck and a sweeter score."
+    },
+    {
+      "id": 145,
+      "setup": "Why did the football bring a tiny umbrella to the game?",
+      "punchline": "In case the day called for a little extra coverage."
+    },
+    {
+      "id": 146,
+      "setup": "How does a pen recover after a long meeting?",
+      "punchline": "It uncaps, stretches its nib, and rests on paper."
+    },
+    {
+      "id": 147,
+      "setup": "Why did the basketball ask for directions at halftime?",
+      "punchline": "It didn't want to get lost on the fast break."
+    },
+    {
+      "id": 148,
+      "setup": "How does a rowing team pick a playlist?",
+      "punchline": "They choose songs with the best stroke."
+    },
+    {
+      "id": 149,
+      "setup": "What did the owl bring to trivia night?",
+      "punchline": "A hoot of helpful hints."
+    },
+    {
+      "id": 150,
+      "setup": "Why did the goalie carry a notebook to practice?",
+      "punchline": "To record its favorite saves."
+    },
+    {
+      "id": 151,
+      "setup": "When does a relay baton feel popular?",
+      "punchline": "Whenever it’s handed a round of applause."
+    },
+    {
+      "id": 152,
+      "setup": "What did the hamster say about the new wheel?",
+      "punchline": "This one really keeps me going."
+    },
+    {
+      "id": 153,
+      "setup": "Why did the blueberry join the breakfast team?",
+      "punchline": "It wanted to be part of a winning bowl."
+    },
+    {
+      "id": 154,
+      "setup": "How do archers stay calm in a match?",
+      "punchline": "They take aim at one steady breath."
+    },
+    {
+      "id": 155,
+      "setup": "What happens when fog takes a day off?",
+      "punchline": "It leaves behind a very clear excuse."
+    },
+    {
+      "id": 156,
+      "setup": "Why did the coach bring a compass to practice?",
+      "punchline": "To help the team find the right direction."
+    },
+    {
+      "id": 157,
+      "setup": "How does a crossword cheer on a runner?",
+      "punchline": "With short, clever clues of encouragement."
+    },
+    {
+      "id": 158,
+      "setup": "What did the horse say after its first lesson?",
+      "punchline": "Giddyup went exactly as planned."
+    },
+    {
+      "id": 159,
+      "setup": "Why did the trophy take vocal lessons?",
+      "punchline": "It wanted to sound proud when announced."
+    },
+    {
+      "id": 160,
+      "setup": "How does a squirrel judge a race?",
+      "punchline": "By timing the nutty accelerations."
+    },
+    {
+      "id": 161,
+      "setup": "What do gymnastics mats do before bedtime?",
+      "punchline": "They stretch out and call it a day."
+    },
+    {
+      "id": 162,
+      "setup": "Why did the popcorn bring earmuffs to the game?",
+      "punchline": "It expected a loud and tasty cheer."
+    },
+    {
+      "id": 163,
+      "setup": "How did the novice diver fix a mistake?",
+      "punchline": "By making a splashy second attempt."
+    },
+    {
+      "id": 164,
+      "setup": "What did the sidewalk chalk write in the sun?",
+      "punchline": "A bright invitation to play hopscotch."
+    },
+    {
+      "id": 165,
+      "setup": "Why did the scorekeeper carry a small flashlight?",
+      "punchline": "To shed light on close calls."
+    },
+    {
+      "id": 166,
+      "setup": "How does a kite feel after a steady breeze?",
+      "punchline": "Uplifted and ready to show off."
+    },
+    {
+      "id": 167,
+      "setup": "What did the fox tell the binoculars?",
+      "punchline": "Thanks for the clearer view of mischief."
+    },
+    {
+      "id": 168,
+      "setup": "Why did the sandwich board sign applaud the parade?",
+      "punchline": "It appreciated promoting the fun."
+    },
+    {
+      "id": 169,
+      "setup": "How does a grammar book celebrate a correct sentence?",
+      "punchline": "With a proud, punctual clap."
+    },
+    {
+      "id": 170,
+      "setup": "What did the baker say to the slow oven?",
+      "punchline": "Rise to the occasion, please."
+    },
+    {
+      "id": 171,
+      "setup": "Why did the hotel elevator take a bow?",
+      "punchline": "It appreciated being part of the lift."
+    },
+    {
+      "id": 172,
+      "setup": "How do snowmen keep their composure indoors?",
+      "punchline": "By imagining a cool breeze."
+    },
+    {
+      "id": 173,
+      "setup": "What did the detective magnifying glass admire?",
+      "punchline": "Small details with big personalities."
+    },
+    {
+      "id": 174,
+      "setup": "Why did the canoe sign up for art class?",
+      "punchline": "It wanted to work on its paddling strokes."
+    },
+    {
+      "id": 175,
+      "setup": "How does a quiz team warm up before a match?",
+      "punchline": "With quick-fire practice questions."
+    },
+    {
+      "id": 176,
+      "setup": "What did the dragonfly say about the pond?",
+      "punchline": "It’s the perfect place to wing it."
+    },
+    {
+      "id": 177,
+      "setup": "Why did the commuter train start a book club?",
+      "punchline": "For chapter stops between stations."
+    },
+    {
+      "id": 178,
+      "setup": "How do running shoes tell a joke?",
+      "punchline": "They deliver it quickly and with a bounce."
+    },
+    {
+      "id": 179,
+      "setup": "What did the tennis racket write in its diary?",
+      "punchline": "Today I hit my sweet spot."
+    },
+    {
+      "id": 180,
+      "setup": "Why did the oar enroll in a music class?",
+      "punchline": "To improve its rhythm on the water."
+    },
+    {
+      "id": 181,
+      "setup": "How does a mountain bike stay polite on trails?",
+      "punchline": "It yields politely at scenic viewpoints."
+    },
+    {
+      "id": 182,
+      "setup": "What did the librarian squirrel recommend?",
+      "punchline": "A nutty chapter a day keeps boredom away."
+    },
+    {
+      "id": 183,
+      "setup": "Why did the ice cube join the relay?",
+      "punchline": "It wanted to chill at the finish line."
+    },
+    {
+      "id": 184,
+      "setup": "How does a picnic blanket pick its spot?",
+      "punchline": "It looks for the sunniest seat in the park."
+    },
+    {
+      "id": 185,
+      "setup": "What did the compass case say to the hiker?",
+      "punchline": "I’ll keep your bearings safe."
+    },
+    {
+      "id": 186,
+      "setup": "Why did the goalkeeper bring extra shoelaces?",
+      "punchline": "In case the save needed tying up."
+    },
+    {
+      "id": 187,
+      "setup": "How do owls take team photos?",
+      "punchline": "With everyone saying 'who' on three."
+    },
+    {
+      "id": 188,
+      "setup": "What did the stamp tell the postcard?",
+      "punchline": "I’ll help you reach new places."
+    },
+    {
+      "id": 189,
+      "setup": "Why did the coach give the whistle a day off?",
+      "punchline": "Even leaders need a quiet break."
+    },
+    {
+      "id": 190,
+      "setup": "How does a sailor alphabetize knots?",
+      "punchline": "By tying them in order, literally."
+    },
+    {
+      "id": 191,
+      "setup": "What did the field marker admire about the game?",
+      "punchline": "How everyone stayed inside the lines."
+    },
+    {
+      "id": 192,
+      "setup": "Why did the juggling club hire a planner?",
+      "punchline": "They needed help keeping balls in order."
+    },
+    {
+      "id": 193,
+      "setup": "How do river stones stay friendly?",
+      "punchline": "They go with the flow together."
+    },
+    {
+      "id": 194,
+      "setup": "What did the calendar page whisper to Friday?",
+      "punchline": "You're my favorite visitor this week."
+    },
+    {
+      "id": 195,
+      "setup": "Why did the fencing foil practice compliments?",
+      "punchline": "A kind remark disarms any opponent."
+    },
+    {
+      "id": 196,
+      "setup": "How does a headline get fit for print?",
+      "punchline": "With short, snappy training sessions."
+    },
+    {
+      "id": 197,
+      "setup": "What did the badminton shuttlecock admire most?",
+      "punchline": "The way players kept lifting it up."
+    },
+    {
+      "id": 198,
+      "setup": "Why did the parade float learn choreography?",
+      "punchline": "So it could glide in perfect time."
+    },
+    {
+      "id": 199,
+      "setup": "How does a language class warm up?",
+      "punchline": "By saying hello in several voices."
+    },
+    {
+      "id": 200,
+      "setup": "What did the band uniform promise before the game?",
+      "punchline": "To keep everyone in perfect step."
+    },
+    {
+      "id": 201,
+      "setup": "Why did the canoeist carry a tiny umbrella?",
+      "punchline": "For polite signaling in unexpected drizzle."
+    },
+    {
+      "id": 202,
+      "setup": "How do lanterns congratulate each other?",
+      "punchline": "They glow with shared pride."
+    },
+    {
+      "id": 203,
+      "setup": "What did the chalkboard eraser do after class?",
+      "punchline": "It took a well-earned dust bath."
+    },
+    {
+      "id": 204,
+      "setup": "Why did the ski pass practice patience?",
+      "punchline": "So lift lines felt shorter."
+    },
+    {
+      "id": 205,
+      "setup": "How does a puzzle piece introduce itself?",
+      "punchline": "I fit in when given the chance."
+    },
+    {
+      "id": 206,
+      "setup": "What did the rowing coach tell the fog?",
+      "punchline": "Clear strokes make clearer mornings."
+    },
+    {
+      "id": 207,
+      "setup": "Why did the referee keep gum in the pocket?",
+      "punchline": "To chew on tough calls calmly."
+    },
+    {
+      "id": 208,
+      "setup": "How do mittens stay organized in winter?",
+      "punchline": "They stick together for warmth."
+    },
+    {
+      "id": 209,
+      "setup": "What did the binoculars admire at the stadium?",
+      "punchline": "A close-up of the cheering family."
+    },
+    {
+      "id": 210,
+      "setup": "Why did the compass enroll in geometry class?",
+      "punchline": "It wanted to better draw its circles."
+    },
+    {
+      "id": 211,
+      "setup": "How does a snackbox cheer a tired student?",
+      "punchline": "With a crunchy standing ovation."
+    },
+    {
+      "id": 212,
+      "setup": "What did the rowing shell say to the oars?",
+      "punchline": "Thanks for keeping our pace steady."
+    },
+    {
+      "id": 213,
+      "setup": "Why did the scoreboard smile during overtime?",
+      "punchline": "It liked the suspense as much as fans."
+    },
+    {
+      "id": 214,
+      "setup": "How does an ink pen apologize after a smudge?",
+      "punchline": "With a neat, heartfelt correction."
+    },
+    {
+      "id": 215,
+      "setup": "What did the whistle enjoy about practice?",
+      "punchline": "The crisp sound of progress."
+    },
+    {
+      "id": 216,
+      "setup": "Why did the graph enjoy the team's comeback?",
+      "punchline": "It loved a line that climbs upward."
+    },
+    {
+      "id": 217,
+      "setup": "How does a bicycle bell encourage a rider?",
+      "punchline": "With a friendly ring of approval."
+    },
+    {
+      "id": 218,
+      "setup": "What did the mascot say to shy fans?",
+      "punchline": "Come join us — costumes are very inclusive."
+    },
+    {
+      "id": 219,
+      "setup": "Why did the stadium lights keep a journal?",
+      "punchline": "To remember every bright moment."
+    },
+    {
+      "id": 220,
+      "setup": "Why did the parking meter take a day off?",
+      "punchline": "It wanted to enjoy a free minute."
+    },
+    {
+      "id": 221,
+      "setup": "What did the thermostat whisper to the chilly living room?",
+      "punchline": "Let's warm up together."
+    },
+    {
+      "id": 222,
+      "setup": "Why did the traffic light practice stand-up comedy?",
+      "punchline": "To learn timing for every change."
+    },
+    {
+      "id": 223,
+      "setup": "How does a bowling ball say goodbye to the pins?",
+      "punchline": "Strike a dramatic pose."
+    },
+    {
+      "id": 224,
+      "setup": "Why did the grape refuse to run in the relay?",
+      "punchline": "It didn't want to be squashed."
+    },
+    {
+      "id": 225,
+      "setup": "What did the overseas letter do at the mailbox?",
+      "punchline": "Practiced a proper stamp salute."
+    },
+    {
+      "id": 226,
+      "setup": "Why did the boat bring a blanket to the lake?",
+      "punchline": "It wanted a cozy wake."
+    },
+    {
+      "id": 227,
+      "setup": "What does a diary do at the gym?",
+      "punchline": "Keep a daily record of reps."
+    },
+    {
+      "id": 228,
+      "setup": "Why did the cereal box enroll in geometry class?",
+      "punchline": "It wanted sharper corners."
+    },
+    {
+      "id": 229,
+      "setup": "How do hikers reassure a nervous map?",
+      "punchline": "We'll follow you step by step."
+    },
+    {
+      "id": 230,
+      "setup": "Why did the vending machine take a break?",
+      "punchline": "It needed to recharge its snacks."
+    },
+    {
+      "id": 231,
+      "setup": "What did the pancake tell the skillet on Sunday morning?",
+      "punchline": "You make mornings flip better."
+    },
+    {
+      "id": 232,
+      "setup": "Why did the potted plant ask for a calendar?",
+      "punchline": "To mark watering and sunny days."
+    },
+    {
+      "id": 233,
+      "setup": "Why did the bowling alley hire a coach for its pins?",
+      "punchline": "They wanted better teamwork."
+    },
+    {
+      "id": 234,
+      "setup": "What did the alarm clock do when everyone woke smiling?",
+      "punchline": "Took credit for the sunrise."
+    },
+    {
+      "id": 235,
+      "setup": "Why did the tumbleweed carry a tiny suitcase?",
+      "punchline": "It planned a very breezy stopover."
+    },
+    {
+      "id": 236,
+      "setup": "How does a scarf cheer on a chilly marathoner?",
+      "punchline": "By waving with warm encouragement."
+    },
+    {
+      "id": 237,
+      "setup": "What did the notebook ask the crayon before class?",
+      "punchline": "Color my best idea."
+    },
+    {
+      "id": 238,
+      "setup": "Why did the ice rink schedule a music hour?",
+      "punchline": "To practice its graceful glides."
+    },
+    {
+      "id": 239,
+      "setup": "How did the ferry compliment the rowboat?",
+      "punchline": "Nice steady rhythm today."
+    },
+    {
+      "id": 240,
+      "setup": "Why did the orange bring a notebook to the tasting?",
+      "punchline": "To jot down its zest notes."
+    },
+    {
+      "id": 241,
+      "setup": "What did the ticket say to the stadium gate?",
+      "punchline": "Ready for opening night!"
+    },
+    {
+      "id": 242,
+      "setup": "Why did the baker bring a stopwatch?",
+      "punchline": "To time the perfect rise."
+    },
+    {
+      "id": 243,
+      "setup": "How do mittens handle an unexpected downpour?",
+      "punchline": "They stick together."
+    },
+    {
+      "id": 244,
+      "setup": "What did the goldfish bring to art class?",
+      "punchline": "A small splash of inspiration."
+    },
+    {
+      "id": 245,
+      "setup": "Why did the shoebox write a thank-you note?",
+      "punchline": "For keeping soles and stories safe."
+    },
+    {
+      "id": 246,
+      "setup": "How does a rain boot apologize after splashing?",
+      "punchline": "Sorry for the puddle party."
+    },
+    {
+      "id": 247,
+      "setup": "What did the battery say to the flashlight?",
+      "punchline": "We make a bright team."
+    },
+    {
+      "id": 248,
+      "setup": "Why did the postcard practice its handwriting?",
+      "punchline": "To send a clearer hello."
+    },
+    {
+      "id": 249,
+      "setup": "How did the sweater respond to the chilly forecast?",
+      "punchline": "It offered extra warmth."
+    },
+    {
+      "id": 250,
+      "setup": "What did the pretzel say to the thirsty runner?",
+      "punchline": "A crunchy cheer for you."
+    },
+    {
+      "id": 251,
+      "setup": "Why did the constellation enroll in art?",
+      "punchline": "To connect its brightest dots."
+    },
+    {
+      "id": 252,
+      "setup": "How does a pencil sharpener praise a doodle?",
+      "punchline": "Nice point of view."
+    },
+    {
+      "id": 253,
+      "setup": "What did the relay baton tell the newcomer?",
+      "punchline": "Pass on the good energy."
+    },
+    {
+      "id": 254,
+      "setup": "Why did the rice cooker brag at lunch?",
+      "punchline": "It had the hottest ideas."
+    },
+    {
+      "id": 255,
+      "setup": "How do crayons prepare for a big mural?",
+      "punchline": "They warm up with a palette chat."
+    },
+    {
+      "id": 256,
+      "setup": "What did the puzzle box promise the last piece?",
+      "punchline": "You complete my weekend."
+    },
+    {
+      "id": 257,
+      "setup": "Why did the ferry play peekaboo with the fog?",
+      "punchline": "To make arrivals more dramatic."
+    },
+    {
+      "id": 258,
+      "setup": "How does a subway seat applaud good commuters?",
+      "punchline": "With a polite swivel."
+    },
+    {
+      "id": 259,
+      "setup": "What did the mitt say to the glove at halftime?",
+      "punchline": "Nice teamwork out there."
+    },
+    {
+      "id": 260,
+      "setup": "Why did the orange bike carry a basket of books?",
+      "punchline": "For a well-read ride."
+    },
+    {
+      "id": 261,
+      "setup": "Why did the comet bring an extra scarf to the launch?",
+      "punchline": "Space can be surprisingly chilly."
+    },
+    {
+      "id": 262,
+      "setup": "Time to sketch some fun.",
+      "punchline": "A brief break for bright marks."
+    },
+    {
+      "id": 263,
+      "setup": "How does a goalkeeper prepare for sunshine?",
+      "punchline": "By practicing dives for bright saves."
+    },
+    {
+      "id": 264,
+      "setup": "Why did the lemonade pitcher study decimals?",
+      "punchline": "To measure perfect pours."
+    },
+    {
+      "id": 265,
+      "setup": "What did the bicycle light tell the rider?",
+      "punchline": "Shine steady; I will guide."
+    },
+    {
+      "id": 266,
+      "setup": "How does a stapler compliment neat paperwork?",
+      "punchline": "Perfectly aligned, very tidy."
+    },
+    {
+      "id": 267,
+      "setup": "Why did the hiking trail enroll in a fitness app?",
+      "punchline": "To track more steps naturally."
+    },
+    {
+      "id": 268,
+      "setup": "What did the scorekeeper whisper after the close game?",
+      "punchline": "Every digit mattered tonight."
+    },
+    {
+      "id": 269,
+      "setup": "Why did the popcorn applaud at the movie's end?",
+      "punchline": "It loved the crunchy finale."
+    },
+    {
+      "id": 270,
+      "setup": "How does a rowing shell congratulate the paddles?",
+      "punchline": "Sliced through with style."
+    },
+    {
+      "id": 271,
+      "setup": "What did the flashlight promise the explorer?",
+      "punchline": "I will find tiny wonders."
+    },
+    {
+      "id": 272,
+      "setup": "Why did the calendar trade places with the clock?",
+      "punchline": "They wanted time off together."
+    },
+    {
+      "id": 273,
+      "setup": "How does a crossword greet a clever solver?",
+      "punchline": "Hello, puzzle partner!"
+    },
+    {
+      "id": 274,
+      "setup": "Why did the fog take a detour around the park?",
+      "punchline": "It wanted a scenic roll."
+    },
+    {
+      "id": 275,
+      "setup": "What did the parking pass say to the busy commuter?",
+      "punchline": "Your spot awaits—relax."
+    },
+    {
+      "id": 276,
+      "setup": "How does a pillow congratulate a sleeper after exams?",
+      "punchline": "Rest well, you earned dreams."
+    },
+    {
+      "id": 277,
+      "setup": "Why did the skateboard take a book to the park?",
+      "punchline": "To practice its flip chapters."
+    },
+    {
+      "id": 278,
+      "setup": "What did the conductor do when the train was polite?",
+      "punchline": "Gave it a standing whistle."
+    },
+    {
+      "id": 279,
+      "setup": "Why did the postcard feel famous?",
+      "punchline": "It had been mailed across stars."
+    },
+    {
+      "id": 280,
+      "setup": "How does a goalkeeper file a compliment?",
+      "punchline": "Saved and noted."
+    },
+    {
+      "id": 281,
+      "setup": "What did the onion say to the knife at practice?",
+      "punchline": "Slice me with respect."
+    },
+    {
+      "id": 282,
+      "setup": "Why did the sailboat bring an extra towel?",
+      "punchline": "For proud sea splashes."
+    },
+    {
+      "id": 283,
+      "setup": "How did the map calm the nervous traveler?",
+      "punchline": "We will find small detours together."
+    },
+    {
+      "id": 284,
+      "setup": "What did the puzzle master hand to the winner?",
+      "punchline": "A fitting piece of applause."
+    },
+    {
+      "id": 285,
+      "setup": "How does a locker celebrate the team's victory?",
+      "punchline": "It threw open with pride."
+    },
+    {
+      "id": 286,
+      "setup": "What did the ferry captain tell the compass before sunrise?",
+      "punchline": "Lead with calm direction."
+    },
+    {
+      "id": 287,
+      "setup": "Why did the road bring a hat to the forecast?",
+      "punchline": "It expected a little asphalt drizzle."
+    },
+    {
+      "id": 288,
+      "setup": "How does a biscuit apologize after a crumble?",
+      "punchline": "Sorry for the pieces."
+    },
+    {
+      "id": 289,
+      "setup": "What did the pencil case write in its vacation note?",
+      "punchline": "Packed up and ready to relax."
+    },
+    {
+      "id": 290,
+      "setup": "Why did the stadium bench bring binoculars to the game?",
+      "punchline": "To see the fans up close."
+    },
+    {
+      "id": 291,
+      "setup": "How does a teapot cheer a slow cooker?",
+      "punchline": "Keep simmering, you have this."
+    },
+    {
+      "id": 292,
+      "setup": "What did the scoreboard learn from overtime?",
+      "punchline": "Every extra minute counts twice."
+    },
+    {
+      "id": 293,
+      "setup": "What's a corgi's favorite halftime activity?",
+      "punchline": "Collecting applause from every bench."
+    },
+    {
+      "id": 294,
+      "setup": "How does a llama prefer its coffee?",
+      "punchline": "Calm, with a touch of sunshine."
+    },
+    {
+      "id": 295,
+      "setup": "What does an otter bring to a picnic?",
+      "punchline": "A knack for sharing snacks and smiles."
+    },
+    {
+      "id": 296,
+      "setup": "Why did the beaver carry a pencil?",
+      "punchline": "To sketch the next great dam design."
+    },
+    {
+      "id": 297,
+      "setup": "How did the flamingo ace the balance test?",
+      "punchline": "By practicing one elegant moment at a time."
+    },
+    {
+      "id": 298,
+      "setup": "Why did the platypus join the debate team?",
+      "punchline": "Because odd facts make great talking points."
+    },
+    {
+      "id": 299,
+      "setup": "What did the squid sign up for at camp?",
+      "punchline": "Underwater art and very inky notes."
+    },
+    {
+      "id": 300,
+      "setup": "How does a snail celebrate a win?",
+      "punchline": "With a slow, well-earned parade."
+    },
+    {
+      "id": 301,
+      "setup": "Why did the goose volunteer to guide visitors?",
+      "punchline": "It loved leading friendly marches."
+    },
+    {
+      "id": 302,
+      "setup": "What did the hammock whisper at nap time?",
+      "punchline": "Relaxation starts the moment you lie down."
+    },
+    {
+      "id": 303,
+      "setup": "How does a skylight compliment the evening?",
+      "punchline": "It frames the dusk without saying much."
+    },
+    {
+      "id": 304,
+      "setup": "Why did the folding chair join the club?",
+      "punchline": "It wanted to support others when needed."
+    },
+    {
+      "id": 305,
+      "setup": "How do pickles get invited to parties?",
+      "punchline": "They bring a crunchy sense of fun."
+    },
+    {
+      "id": 306,
+      "setup": "What made the jar of honey smile?",
+      "punchline": "A simple toast that stuck around."
+    },
+    {
+      "id": 307,
+      "setup": "How did the juggling student start?",
+      "punchline": "With one ball and a patient grin."
+    },
+    {
+      "id": 308,
+      "setup": "What did the origami instructor hand out?",
+      "punchline": "A paper crane and clear encouragement."
+    },
+    {
+      "id": 309,
+      "setup": "Why did the cookbook enroll in school?",
+      "punchline": "To learn new recipes for friendly readers."
+    },
+    {
+      "id": 310,
+      "setup": "How did the mailbox enjoy Monday mail?",
+      "punchline": "By savoring every note and hello."
+    },
+    {
+      "id": 311,
+      "setup": "Why did the radio practice its introductions?",
+      "punchline": "It wanted each host to sound warm."
+    },
+    {
+      "id": 312,
+      "setup": "What did the stapler do at the office party?",
+      "punchline": "Kept papers together and spirits higher."
+    },
+    {
+      "id": 313,
+      "setup": "How did the neighborhood kite help share news?",
+      "punchline": "It carried tiny notes across yards."
+    },
+    {
+      "id": 314,
+      "setup": "Why did the coffee mug write a poem?",
+      "punchline": "It was full of warm thoughts."
+    },
+    {
+      "id": 315,
+      "setup": "What does a skateboard carry to class?",
+      "punchline": "A roll of confidence and fun."
+    },
+    {
+      "id": 316,
+      "setup": "How did the compass calm the team?",
+      "punchline": "By pointing out the next step."
+    },
+    {
+      "id": 317,
+      "setup": "Why did the rowing shell tell a joke?",
+      "punchline": "To lighten each stroke with laughter."
+    },
+    {
+      "id": 318,
+      "setup": "What did the lantern promise the campers?",
+      "punchline": "I'll keep stories glowing through the night."
+    },
+    {
+      "id": 319,
+      "setup": "How does a pepperoni pizza show support?",
+      "punchline": "By cheering with extra slices."
+    },
+    {
+      "id": 320,
+      "setup": "Why did the owl take the late shift?",
+      "punchline": "It enjoys keeping curious nights company."
+    },
+    {
+      "id": 321,
+      "setup": "What did the skateboard park applaud?",
+      "punchline": "Fresh tricks and brave landings."
+    },
+    {
+      "id": 322,
+      "setup": "How does a crossword reveal its gratitude?",
+      "punchline": "With a cleverly filled final word."
+    },
+    {
+      "id": 323,
+      "setup": "Why did the chalk line join the relay?",
+      "punchline": "It loved marking a fair start."
+    },
+    {
+      "id": 324,
+      "setup": "What did the harborside bench say at sunset?",
+      "punchline": "Thanks for another calm day to rest."
+    },
+    {
+      "id": 325,
+      "setup": "How did the snowflake write a postcard?",
+      "punchline": "One delicate letter from a chilly view."
+    },
+    {
+      "id": 326,
+      "setup": "Why did the lantern glow brighter at the fair?",
+      "punchline": "It wanted the path to feel safer."
+    },
+    {
+      "id": 327,
+      "setup": "What did the mitten give to the scarf?",
+      "punchline": "A warm compliment and a cozy knot."
+    },
+    {
+      "id": 328,
+      "setup": "How does a picnic basket plan ahead?",
+      "punchline": "With a checklist of tasty companions."
+    },
+    {
+      "id": 329,
+      "setup": "Why did the stadium usher smile at kids?",
+      "punchline": "Because every seat gets a little joy."
+    },
+    {
+      "id": 330,
+      "setup": "What did the beginner baker read first?",
+      "punchline": "A recipe for confidence and warm bread."
+    },
+    {
+      "id": 331,
+      "setup": "How does a subway map stay calm?",
+      "punchline": "It knows every twist leads somewhere new."
+    },
+    {
+      "id": 332,
+      "setup": "Why did the puddle keep secrets?",
+      "punchline": "They washed away by the next rain."
+    },
+    {
+      "id": 333,
+      "setup": "What did the sun hat suggest at the picnic?",
+      "punchline": "Shade, a nap, and more lemonade."
+    },
+    {
+      "id": 334,
+      "setup": "How does a calendar cheer up a Monday?",
+      "punchline": "By circling a tiny treat for later."
+    },
+    {
+      "id": 335,
+      "setup": "Why did the violin take a day off?",
+      "punchline": "To tune up its patience and bows."
+    },
+    {
+      "id": 336,
+      "setup": "What did the travel mug tell the commuter?",
+      "punchline": "I’m packed with warmth for the trip."
+    },
+    {
+      "id": 337,
+      "setup": "How did the map calm the nervous tourist?",
+      "punchline": "It highlighted the friendliest roads ahead."
+    },
+    {
+      "id": 338,
+      "setup": "Why did the new sweater borrow a scarf?",
+      "punchline": "Because breezy evenings can feel crisp."
+    },
+    {
+      "id": 339,
+      "setup": "What did the rookie golfer name his ball?",
+      "punchline": "A friend who always comes back."
+    },
+    {
+      "id": 340,
+      "setup": "How does a raccoon sign up for cleanup?",
+      "punchline": "By offering nimble paws and curious help."
+    },
+    {
+      "id": 341,
+      "setup": "Why did the telescope applaud the moon?",
+      "punchline": "Because it showed up on cue."
+    },
+    {
+      "id": 342,
+      "setup": "What did the canoe say about teamwork?",
+      "punchline": "Two paddles make the journey smoother."
+    },
+    {
+      "id": 343,
+      "setup": "How did the smoothie cheer on the blender?",
+      "punchline": "With a grateful, well-mixed shout."
+    },
+    {
+      "id": 344,
+      "setup": "Why did the spectator stop to listen to the breeze?",
+      "punchline": "A good gust had a friendly story."
+    },
+    {
+      "id": 345,
+      "setup": "What did the rookie goalie learn first?",
+      "punchline": "Keep your feet planted and smile ready."
+    },
+    {
+      "id": 346,
+      "setup": "How does a popsicle congratulate a warm day?",
+      "punchline": "By melting into a cool high-five."
+    },
+    {
+      "id": 347,
+      "setup": "Why did the bench join the walking tour?",
+      "punchline": "To meet people at every stop."
+    },
+    {
+      "id": 348,
+      "setup": "What did the running shoes tell tired feet?",
+      "punchline": "Hooray for every extra step together."
+    },
+    {
+      "id": 349,
+      "setup": "How did the seedling react to applause?",
+      "punchline": "It stretched a bit toward the sun."
+    },
+    {
+      "id": 350,
+      "setup": "Why did the kite send a postcard home?",
+      "punchline": "To brag about the grand updraft views."
+    },
+    {
+      "id": 351,
+      "setup": "What did the puzzle box say to the last piece?",
+      "punchline": "You complete the whole picture, friend."
+    },
+    {
+      "id": 352,
+      "setup": "How does an indoor plant behave at meetings?",
+      "punchline": "It listens quietly and offers green calm."
+    },
+    {
+      "id": 353,
+      "setup": "Why did the stadium bench bring binoculars?",
+      "punchline": "To enjoy the game's tiny heroic moments."
+    },
+    {
+      "id": 354,
+      "setup": "What did the streetlamp promise the late walker?",
+      "punchline": "A friendly patch of safety and light."
+    },
+    {
+      "id": 355,
+      "setup": "How did the cookie applaud a clever joke?",
+      "punchline": "With a crunchy, satisfied snap."
+    },
+    {
+      "id": 356,
+      "setup": "Why did the compost bin keep a diary?",
+      "punchline": "To celebrate small, surprising transformations."
+    },
+    {
+      "id": 357,
+      "setup": "What did the rowing coach say at sunrise?",
+      "punchline": "Today's strokes will make tomorrow easier."
+    },
+    {
+      "id": 358,
+      "setup": "How did the field celebrate a calm afternoon?",
+      "punchline": "By hosting a quiet story hour."
+    },
+    {
+      "id": 359,
+      "setup": "Why did the thumbtack love bulletin boards?",
+      "punchline": "It enjoyed keeping important notes pinned."
+    },
+    {
+      "id": 360,
+      "setup": "What did the mittens trade before winter?",
+      "punchline": "Extra warmth and a secret handshake."
+    },
+    {
+      "id": 361,
+      "setup": "How does a paper boat say goodbye?",
+      "punchline": "Sail well, and find a friendly stream."
+    },
+    {
+      "id": 362,
+      "setup": "Why did the coach hang a smile in the locker?",
+      "punchline": "To remind everyone good spirit matters."
+    },
+    {
+      "id": 363,
+      "setup": "What did the squirrel write in its planner?",
+      "punchline": "One acorn a day keeps hunger away."
+    },
+    {
+      "id": 364,
+      "setup": "How did the scoreboard praise both teams?",
+      "punchline": "By lighting every effort in bright numbers."
+    },
+    {
+      "id": 365,
+      "setup": "Why did the neighborhood flag feel stage fright?",
+      "punchline": "It waved too enthusiastically during introductions."
+    }
+  ]
+}
