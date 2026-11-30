@@ -383,6 +383,7 @@ def _write_discovery_files(output: Path, archive_dates: list[str], current_date:
             ("/nhl/", current_date),
             ("/nba/", current_date),
             ("/mens-hoops/", current_date),
+            ("/puzzles/", current_date),
             ("/privacy/", current_date),
         ]
     )
@@ -441,6 +442,7 @@ def assemble(
     nhl_market_dir: Path | None = None,
     nba_market_dir: Path | None = None,
     mens_hoops_market_dir: Path | None = None,
+    puzzles_dir: Path | None = None,
     include_mlb: bool = True,
 ) -> None:
     if output.exists():
@@ -526,7 +528,14 @@ def assemble(
     if mens_hoops_market_dir:
         _copy_tree(mens_hoops_market_dir / "philadelphia", current / "mens-hoops")
         _copy_tree(mens_hoops_market_dir / "philadelphia", output / "mens-hoops")
-    for sport in ("football", "ncaaf", "nhl", "nba", "mens-hoops"):
+    if puzzles_dir:
+        _copy_tree(puzzles_dir, current / "puzzles")
+        public_puzzles = output / "puzzles"
+        public_puzzles.mkdir(parents=True, exist_ok=True)
+        (public_puzzles / "index.html").write_text(
+            _redirect_page("/subscriber/current/puzzles/"), encoding="utf-8"
+        )
+    for sport in ("football", "ncaaf", "nhl", "nba", "mens-hoops", "puzzles"):
         legacy_subscriber_route = output / "subscriber" / sport
         legacy_subscriber_route.mkdir(parents=True, exist_ok=True)
         (legacy_subscriber_route / "index.html").write_text(
@@ -622,7 +631,7 @@ def assemble(
     if include_mlb:
         _apply_edition_seo(current, "/subscriber/current/")
     else:
-        for sport in ("football", "ncaaf", "nhl", "nba", "mens-hoops"):
+        for sport in ("football", "ncaaf", "nhl", "nba", "mens-hoops", "puzzles"):
             _remove_mlb_tab(current / sport)
     for day in archive_dates:
         _remove_legacy_edition_support_link(archive_root / day)
@@ -643,6 +652,7 @@ def main() -> None:
     parser.add_argument("--nhl-market-dir", type=Path, default=Path("build/nhl-markets"))
     parser.add_argument("--nba-market-dir", type=Path, default=Path("build/nba-markets"))
     parser.add_argument("--mens-hoops-market-dir", type=Path, default=Path("build/mens-hoops-markets"))
+    parser.add_argument("--puzzles-dir", type=Path, default=Path("build/puzzles"))
     parser.add_argument("--static-dir", type=Path, default=Path("static"))
     parser.add_argument("--previous-site", type=Path, default=Path("previous-site"))
     parser.add_argument("--output", type=Path, default=Path("dist"))
@@ -661,6 +671,7 @@ def main() -> None:
         nhl_market_dir=args.nhl_market_dir,
         nba_market_dir=args.nba_market_dir,
         mens_hoops_market_dir=args.mens_hoops_market_dir,
+        puzzles_dir=args.puzzles_dir,
         include_mlb=not args.exclude_mlb,
     )
 

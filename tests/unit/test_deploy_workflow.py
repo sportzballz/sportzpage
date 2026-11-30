@@ -19,6 +19,7 @@ def test_scheduled_retry_skips_only_after_all_editions_are_live() -> None:
     assert "current/ncaaf/edition.json" in workflow
     assert "current/nhl/edition.json" in workflow
     assert "current/nba/edition.json" in workflow
+    assert "current/puzzles/edition.json" in workflow
     assert "GENERATED_DATE" in workflow
     assert 'echo "should_publish=false" >> "$GITHUB_OUTPUT"' in workflow
     assert "needs: publication-check" in workflow
@@ -67,3 +68,10 @@ def test_deploy_generates_and_assembles_mens_hoops() -> None:
     assert "python -m src.mens_hoops.generator" in workflow
     assert "--mens-hoops-market-dir build/mens-hoops-markets" in workflow
     assert "/subscriber/current/mens-hoops/edition.json" in workflow
+
+
+def test_deploy_generates_and_assembles_puzzles() -> None:
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+    assert "python -m src.puzzles.generator" in workflow
+    assert "--puzzles-dir build/puzzles" in workflow
+    assert "/subscriber/current/puzzles/edition.json" in workflow

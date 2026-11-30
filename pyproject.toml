@@ -19,6 +19,7 @@ dependencies = [
     "pytz>=2024.1",
     "jsonschema>=4.22",
     "beautifulsoup4>=4.12",
+    "python-chess>=1.999",
 ]
 
 [project.optional-dependencies]

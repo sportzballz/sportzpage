@@ -1,0 +1,1 @@
+"""Daily newspaper-style puzzles."""

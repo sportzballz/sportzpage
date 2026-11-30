@@ -1,0 +1,45 @@
+from datetime import date
+from pathlib import Path
+
+import chess
+
+from src.puzzles.generator import puzzle_page, render_puzzle_page
+
+
+def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
+    first = puzzle_page(date(2026, 11, 30))
+    repeated = puzzle_page(date(2026, 11, 30))
+    following = puzzle_page(date(2026, 12, 1))
+
+    assert first["cryptogram"] == repeated["cryptogram"]
+    assert first["bridge"] == repeated["bridge"]
+    assert first["cryptogram"]["encoded"] != first["cryptogram"]["answer"]
+    assert first["cryptogram"] != following["cryptogram"]
+
+
+def test_chess_puzzle_has_exactly_one_checkmate() -> None:
+    puzzle = puzzle_page(date(2026, 11, 30))["chess"]
+    board = chess.Board(puzzle["fen"])
+    mates = []
+    for move in board.legal_moves:
+        san = board.san(move)
+        candidate = board.copy()
+        candidate.push(move)
+        if candidate.is_checkmate():
+            mates.append(san)
+
+    assert mates == [puzzle["solution"]]
+
+
+def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
+    page = puzzle_page(date(2026, 11, 30))
+    html = render_puzzle_page(page, tmp_path).read_text()
+
+    assert "The Puzzle Page" in html
+    assert 'id="chess"' in html
+    assert 'id="bridge"' in html
+    assert 'id="cryptogram"' in html
+    assert "Yesterday’s Answers" in html
+    assert 'data-crypto-action="check"' in html
+    assert 'href="/subscriber/current/puzzles/"' in html
+    assert (tmp_path / "edition.json").exists()

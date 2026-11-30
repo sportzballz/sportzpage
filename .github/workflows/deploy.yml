@@ -49,7 +49,8 @@ jobs:
             "NCAAF|https://thedailysportspage.com/subscriber/current/ncaaf/edition.json" \
             "NHL|https://thedailysportspage.com/subscriber/current/nhl/edition.json" \
             "NBA|https://thedailysportspage.com/subscriber/current/nba/edition.json" \
-            "NCAA_MENS_HOOPS|https://thedailysportspage.com/subscriber/current/mens-hoops/edition.json"; do
+            "NCAA_MENS_HOOPS|https://thedailysportspage.com/subscriber/current/mens-hoops/edition.json" \
+            "PUZZLES|https://thedailysportspage.com/subscriber/current/puzzles/edition.json"; do
             NAME="${entry%%|*}"
             URL="${entry#*|}"
             if [[ "$NAME" == "MLB" && "$INCLUDE_MLB" != "true" ]]; then
@@ -184,6 +185,7 @@ jobs:
           python -m src.nhl.generator --date "$PUBLICATION_DATE" --build-dir build/nhl-markets
           python -m src.nba.generator --date "$PUBLICATION_DATE" --build-dir build/nba-markets
           python -m src.mens_hoops.generator --date "$PUBLICATION_DATE" --build-dir build/mens-hoops-markets
+          python -m src.puzzles.generator --date "$PUBLICATION_DATE" --build-dir build/puzzles
           if [[ "$INCLUDE_MLB" == "true" ]]; then
             python scripts/generate_market_editions.py --previous-baseball-dir /tmp
           else
@@ -216,6 +218,7 @@ jobs:
             --nhl-market-dir build/nhl-markets \
             --nba-market-dir build/nba-markets \
             --mens-hoops-market-dir build/mens-hoops-markets \
+            --puzzles-dir build/puzzles \
             --output dist
 
       - name: Publish versioned site artifact

@@ -613,6 +613,202 @@ body {
   .football-game-leaders { gap: 0.3rem; }
 }
 
+/* Daily Puzzle Page */
+.puzzle-page { display: block; }
+
+.puzzle-page-header {
+  margin-bottom: 0.8rem;
+  padding: 1rem 0.75rem 0.8rem;
+  border-top: 5px double var(--color-border-dark);
+  border-bottom: 3px double var(--color-border-dark);
+  text-align: center;
+}
+
+.puzzle-page-header h2 {
+  margin: 0.1rem 0 0.2rem;
+  font: 800 clamp(2rem, 5vw, 4rem)/0.95 var(--font-serif);
+}
+
+.puzzle-page-header p:last-child {
+  margin: 0 auto;
+  max-width: 44rem;
+  font-style: italic;
+}
+
+.puzzle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.puzzle-card {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  background: #fffdf7;
+}
+
+.puzzle-number {
+  float: right;
+  margin: 0.18rem 0 0.25rem 0.5rem;
+  color: var(--color-text-muted);
+  font: 700 0.58rem/1 var(--font-sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.puzzle-prompt,
+.puzzle-directions,
+.bridge-auction { font-size: 0.83rem; }
+
+.chess-board {
+  display: grid;
+  width: min(100%, 25rem);
+  margin: 0.6rem auto;
+  grid-template-columns: repeat(8, 1fr);
+  border: 2px solid var(--color-border-dark);
+  aspect-ratio: 1;
+}
+
+.chess-square {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  font-size: clamp(1.35rem, 3vw, 2.25rem);
+  line-height: 1;
+}
+
+.chess-square.light { background: #eee5cf; }
+.chess-square.dark { background: #8f775c; }
+
+.puzzle-hint {
+  margin: 0.45rem 0;
+  font-size: 0.75rem;
+}
+
+.puzzle-hint summary {
+  cursor: pointer;
+  font: 700 0.68rem/1.2 var(--font-sans);
+  text-transform: uppercase;
+}
+
+.puzzle-reveal,
+.puzzle-actions button {
+  padding: 0.38rem 0.55rem;
+  border: 1px solid var(--color-border-dark);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  font: 700 0.65rem/1 var(--font-sans);
+  text-transform: uppercase;
+}
+
+.puzzle-reveal:hover,
+.puzzle-actions button:hover { background: var(--color-stripe); }
+
+.puzzle-solution {
+  margin-top: 0.5rem;
+  padding: 0.55rem;
+  border-left: 3px solid var(--color-text);
+  background: var(--color-stripe);
+  font-size: 0.78rem;
+}
+
+.puzzle-solution p { margin: 0.25rem 0 0; }
+
+.bridge-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  font: 700 0.65rem/1.2 var(--font-sans);
+}
+
+.bridge-hand {
+  width: min(100%, 18rem);
+  margin: 0.8rem auto;
+  padding: 0.7rem;
+  border: 3px double var(--color-border-dark);
+  font: 700 0.95rem/1.55 var(--font-mono);
+}
+
+.bridge-hand div { display: grid; grid-template-columns: 1.6rem 1fr; }
+.suit { font-size: 1.2em; }
+.suit.red { color: #9d1f1f; }
+.suit.black { color: #111; }
+
+.cryptogram-puzzle { grid-column: span 1; }
+
+.cryptogram-grid {
+  display: flex;
+  align-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.32rem 0.12rem;
+  margin: 0.8rem 0;
+}
+
+.crypto-cell {
+  display: grid;
+  width: 1.3rem;
+  grid-template-rows: 1.55rem 1rem;
+  text-align: center;
+}
+
+.crypto-cell input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-text);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: 700 0.9rem/1 var(--font-sans);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.crypto-cell span {
+  padding-top: 0.16rem;
+  color: var(--color-text-muted);
+  font: 600 0.62rem/1 var(--font-mono);
+}
+
+.crypto-space { width: 0.65rem; }
+.crypto-punctuation { align-self: end; padding-bottom: 0.95rem; }
+.crypto-status { min-height: 1.2em; font: 700 0.7rem/1.2 var(--font-sans); }
+.puzzle-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+
+.yesterday-answers {
+  margin-top: 0.8rem;
+  border-top: 5px double var(--color-border-dark);
+}
+
+.yesterday-answers > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media screen and (max-width: 899px) {
+  .puzzle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cryptogram-puzzle { grid-column: 1 / -1; }
+}
+
+@media screen and (max-width: 599px) {
+  .puzzle-grid { grid-template-columns: 1fr; }
+  .cryptogram-puzzle { grid-column: auto; }
+  .yesterday-answers > div { grid-template-columns: 1fr; gap: 0; }
+  .chess-square { font-size: clamp(1.25rem, 9vw, 2.2rem); }
+}
+
+@media print {
+  .puzzle-reveal,
+  .puzzle-actions,
+  .puzzle-hint,
+  .puzzle-solution { display: none !important; }
+  .puzzle-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .puzzle-card { break-inside: avoid; }
+}
+
 .team-rank {
   display: inline-block;
   min-width: 1.25em;

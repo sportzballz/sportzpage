@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3e8">
+  <title>The Puzzle Page — The Daily Sports Page</title>
+  <meta name="description" content="Daily newspaper-style chess, bridge, and cryptogram puzzles.">
+  <link rel="canonical" href="https://thedailysportspage.com{{ page.canonical_path }}">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-puzzle-page">
+</head>
+<body data-market="{{ page.market_slug }}">
+  <a href="#puzzle-page" class="skip-link">Skip to puzzles</a>
+  <header class="masthead" role="banner">
+    <div class="masthead-inner">
+      <div class="masthead-kicker"><span>Independent Daily Coverage</span><strong>The Puzzle Page</strong><span>Subscriber Edition</span></div>
+      <h1 class="masthead-title">The Daily Sports Page</h1>
+      <div class="masthead-meta">
+        <span class="masthead-date">{{ page.edition_date.strftime('%A, %B %-d, %Y') }}</span>
+        <span class="masthead-sep">&bull;</span><span>{{ daypart_edition(page.generated_at) }}</span>
+        <span class="masthead-sep">&bull;</span><span>Written at {{ format_eastern_time(page.generated_at) }}</span>
+        <span class="masthead-sep">&bull;</span><span>Volume {{ volume_number(page.generated_at) }}</span>
+      </div>
+    </div>
+  </header>
+  {% set active_market_slug = page.market_slug %}{% include "sections/market-selector.html.j2" %}
+  {% set active_sport = "puzzles" %}{% include "sections/sport-tabs.html.j2" %}
+  <nav class="section-nav" aria-label="Puzzle page sections"><ul>
+    <li><a href="#chess">Chess Corner</a></li>
+    <li><a href="#bridge">Bridge Hand</a></li>
+    <li><a href="#cryptogram">Cryptogram</a></li>
+    <li><a href="#answers">Yesterday’s Answers</a></li>
+  </ul><button class="print-btn" type="button" onclick="window.print()">Print</button></nav>
+
+  <main id="puzzle-page" class="puzzle-page">
+    <header class="puzzle-page-header">
+      <p class="section-label">A Daily Exercise for the Mind</p>
+      <h2>The Puzzle Page</h2>
+      <p>Chess, bridge and a pencil-ready cryptogram in the tradition of the morning paper.</p>
+    </header>
+
+    <div class="puzzle-grid">
+      <section id="chess" class="section puzzle-card chess-puzzle" aria-labelledby="chess-heading">
+        <p class="puzzle-number">Puzzle No. {{ page.edition_date.strftime('%j') }}-C</p>
+        <h2 id="chess-heading" class="section-heading">Chess Corner</h2>
+        <p class="puzzle-prompt">{{ page.chess.prompt }}</p>
+        <div class="chess-board" role="img" aria-label="Chess position. White pieces are at the bottom of the board.">
+          {% for row in page.chess.board %}{% set rank = 8 - loop.index0 %}{% for piece in row %}<span class="chess-square {{ 'dark' if (loop.index0 + rank) % 2 else 'light' }}">{{ piece }}</span>{% endfor %}{% endfor %}
+        </div>
+        <details class="puzzle-hint"><summary>Hint</summary><p>{{ page.chess.hint }}</p></details>
+        <button class="puzzle-reveal" type="button" data-reveal="chess-solution">Reveal solution</button>
+        <div id="chess-solution" class="puzzle-solution" hidden><strong>{{ page.chess.solution }}</strong><p>{{ page.chess.explanation }}</p></div>
+      </section>
+
+      <section id="bridge" class="section puzzle-card bridge-puzzle" aria-labelledby="bridge-heading">
+        <p class="puzzle-number">Puzzle No. {{ page.edition_date.strftime('%j') }}-B</p>
+        <h2 id="bridge-heading" class="section-heading">The Bridge Table</h2>
+        <div class="bridge-meta"><span>Dealer: {{ page.bridge.dealer }}</span><span>Vulnerable: {{ page.bridge.vulnerability }}</span></div>
+        <div class="bridge-hand" aria-label="South hand">
+          <div><span class="suit black">♠</span><strong>{{ page.bridge.hand.spades }}</strong></div>
+          <div><span class="suit red">♥</span><strong>{{ page.bridge.hand.hearts }}</strong></div>
+          <div><span class="suit red">♦</span><strong>{{ page.bridge.hand.diamonds }}</strong></div>
+          <div><span class="suit black">♣</span><strong>{{ page.bridge.hand.clubs }}</strong></div>
+        </div>
+        <p class="bridge-auction">{{ page.bridge.auction }}</p>
+        <p class="puzzle-prompt">{{ page.bridge.question }}</p>
+        <button class="puzzle-reveal" type="button" data-reveal="bridge-solution">Reveal answer</button>
+        <div id="bridge-solution" class="puzzle-solution" hidden><strong>{{ page.bridge.answer }}</strong><p>{{ page.bridge.explanation }}</p></div>
+      </section>
+
+      <section id="cryptogram" class="section puzzle-card cryptogram-puzzle" aria-labelledby="cryptogram-heading" data-answer="{{ page.cryptogram.answer }}" data-hint-cipher="{{ page.cryptogram.hint_value }}" data-hint-plain="{{ page.cryptogram.hint_letter }}">
+        <p class="puzzle-number">Puzzle No. {{ page.edition_date.strftime('%j') }}-X</p>
+        <h2 id="cryptogram-heading" class="section-heading">Daily Cryptogram</h2>
+        <p class="puzzle-directions">Each letter stands for another. Matching cipher letters always share the same answer.</p>
+        <div class="cryptogram-grid" aria-label="Cryptogram">
+          {% for char in page.cryptogram.encoded %}{% if char.isalpha() %}<label class="crypto-cell"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter for {{ char }}" data-cipher="{{ char }}"><span>{{ char }}</span></label>{% elif char == ' ' %}<span class="crypto-space" aria-hidden="true"></span>{% else %}<span class="crypto-punctuation">{{ char }}</span>{% endif %}{% endfor %}
+        </div>
+        <p class="crypto-status" role="status" aria-live="polite"></p>
+        <div class="puzzle-actions"><button type="button" data-crypto-action="hint">One-letter hint</button><button type="button" data-crypto-action="check">Check</button><button type="button" data-crypto-action="reset">Reset</button><button type="button" data-crypto-action="reveal">Reveal</button></div>
+        <div class="puzzle-solution crypto-answer" hidden><strong>{{ page.cryptogram.answer|title }}</strong><p>— {{ page.cryptogram.attribution }}</p></div>
+      </section>
+    </div>
+
+    <section id="answers" class="section yesterday-answers" aria-labelledby="answers-heading">
+      <h2 id="answers-heading" class="section-heading">Yesterday’s Answers — {{ page.yesterday.date.strftime('%B %-d') }}</h2>
+      <div><p><strong>Chess:</strong> {{ page.yesterday.chess }}</p><p><strong>Bridge:</strong> {{ page.yesterday.bridge }}</p><p><strong>Cryptogram:</strong> {{ page.yesterday.cryptogram }}</p></div>
+    </section>
+  </main>
+  <footer class="site-footer"><p>The Daily Sports Page — Puzzle Edition — {{ page.edition_date }}</p></footer>
+  <script src="/static/js/puzzles.js?v=20261130-puzzle-page"></script>
+  {% include "sections/web-analytics.html.j2" %}
+</body>
+</html>

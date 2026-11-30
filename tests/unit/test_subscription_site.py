@@ -412,6 +412,35 @@ def test_cloudfront_function_routes_mens_hoops_to_current_edition() -> None:
     assert "location: { value: '/subscriber/current/mens-hoops/' }" in code
 
 
+def test_assembles_daily_puzzle_page(tmp_path: Path) -> None:
+    build = tmp_path / "baseball"
+    football = tmp_path / "football"
+    puzzles = tmp_path / "puzzles"
+    static = tmp_path / "static"
+    _write_edition(build, "2026-11-30")
+    _write_football_edition(football, "2026-11-30")
+    _write_football_edition(puzzles, "2026-11-30", "daily-puzzle-marker")
+    static.mkdir()
+
+    output = tmp_path / "dist"
+    assemble(
+        build,
+        football,
+        static,
+        tmp_path / "previous",
+        output,
+        puzzles_dir=puzzles,
+    )
+
+    assert "daily-puzzle-marker" in (
+        output / "subscriber/current/puzzles/index.html"
+    ).read_text()
+    assert "/subscriber/current/puzzles/" in (output / "puzzles/index.html").read_text()
+    assert "https://thedailysportspage.com/puzzles/" in (
+        output / "sitemap.xml"
+    ).read_text()
+
+
 def test_assembles_mens_hoops_current_and_market_routes(tmp_path: Path) -> None:
     build = tmp_path / "baseball"
     football = tmp_path / "football"
