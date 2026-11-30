@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../static/icons/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-editorial-refresh">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-nfl-box-scores">
 </head>
 <body data-market="{{ page.market_slug }}">
   <a href="#front-page" class="skip-link">Skip to content</a>
@@ -36,6 +36,7 @@
   <nav class="section-nav" aria-label="NFL page sections">
     <ul>
       <li><a href="#scoreboard">Last Week’s Scores</a></li>
+      <li><a href="#box-scores">Box Scores</a></li>
       <li><a href="#schedule">Upcoming Schedule</a></li>
       <li><a href="#standings">Standings</a></li><li><a href="#league-leaders">League Leaders</a></li>
     </ul>
@@ -58,6 +59,24 @@
         <thead><tr><th>Date</th><th>Matchup</th><th>Final Score</th><th>Status</th></tr></thead><tbody>
         {% for game in page.scoreboard %}<tr><td>{{ game.date_label }}</td><td><strong>{{ game.away.abbr }} at {{ game.home.abbr }}</strong><br><small>{{ game.venue }}</small></td><td><strong>{{ game.away.score }}–{{ game.home.score }}</strong></td><td>{{ game.status }}</td></tr>{% endfor %}
         </tbody></table></div>{% else %}<p class="no-content">No completed NFL results are available for the previous week.</p>{% endif %}
+    </section>
+    <section id="box-scores" class="box-scores section football-box-scores" aria-labelledby="football-boxscores-heading">
+      <h2 id="football-boxscores-heading" class="section-heading">{{ page.scoreboard_week_label }} Box Scores</h2>
+      {% if page.box_scores %}<div class="football-box-scores-grid">
+        {% for game in page.box_scores %}<article class="football-box-score{% if game.away.abbr in page.market_teams or game.home.abbr in page.market_teams %} is-market-game{% endif %}">
+          <header class="football-box-score-header">
+            <h3>{{ game.away.abbr }} {{ game.away.score }}, {{ game.home.abbr }} {{ game.home.score }}</h3>
+            <p>{{ game.date_label }} • {{ game.status }}{% if game.venue %} • {{ game.venue }}{% endif %}</p>
+          </header>
+          <div class="football-linescore-wrap"><table class="football-linescore" aria-label="Box score for {{ game.away.name }} at {{ game.home.name }}">
+            <thead><tr><th scope="col">Team</th>{% for label in game.period_labels %}<th scope="col">{{ label }}</th>{% endfor %}<th scope="col">T</th></tr></thead>
+            <tbody>
+              <tr{% if game.away.winner %} class="winner"{% endif %}><th scope="row">{{ game.away.abbr }}{% if game.away.record %}<small>{{ game.away.record }}</small>{% endif %}</th>{% for score in game.away.line_scores %}<td>{{ score }}</td>{% endfor %}<td><strong>{{ game.away.score }}</strong></td></tr>
+              <tr{% if game.home.winner %} class="winner"{% endif %}><th scope="row">{{ game.home.abbr }}{% if game.home.record %}<small>{{ game.home.record }}</small>{% endif %}</th>{% for score in game.home.line_scores %}<td>{{ score }}</td>{% endfor %}<td><strong>{{ game.home.score }}</strong></td></tr>
+            </tbody>
+          </table></div>
+        </article>{% endfor %}
+      </div>{% else %}<p class="no-content">No completed NFL box scores are available for the previous week.</p>{% endif %}
     </section>
     <section id="schedule" class="scoreboard section weekly-football-scoreboard"><h2 class="section-heading">{{ page.week_label }} Schedule{% if page.week_detail %} <small>{{ page.week_detail }}</small>{% endif %}</h2>
       {% if page.schedule %}<div class="standings-table-wrapper"><table class="scoreboard-table football-week-table" aria-label="{{ page.week_label }} upcoming NFL schedule">

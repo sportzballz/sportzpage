@@ -38,8 +38,8 @@ def _event(event_id: str, away: str, home: str, completed: bool = True) -> dict:
         "competitions": [{
             "venue": {"fullName": "The Linc"},
             "competitors": [
-                {"homeAway": "away", "score": "17", "winner": False, "team": {"abbreviation": away, "displayName": away}},
-                {"homeAway": "home", "score": "24", "winner": True, "team": {"abbreviation": home, "displayName": home}},
+                {"homeAway": "away", "score": "17", "winner": False, "linescores": [{"displayValue": value} for value in ("7", "3", "0", "7")], "team": {"abbreviation": away, "displayName": away}},
+                {"homeAway": "home", "score": "24", "winner": True, "linescores": [{"displayValue": value} for value in ("7", "7", "3", "7")], "team": {"abbreviation": home, "displayName": home}},
             ],
             "status": {"type": {"description": "Final", "completed": completed}},
         }],
@@ -55,6 +55,8 @@ def test_parses_espn_nfl_scoreboard_event() -> None:
     assert "recap_url" not in games[0]
     assert games[0]["date"] == "2026-08-20"
     assert games[0]["date_label"] == "Thu, Aug 20"
+    assert games[0]["period_labels"] == ["1", "2", "3", "4"]
+    assert games[0]["away"]["line_scores"] == ["7", "3", "0", "7"]
 
 
 def test_week_context_uses_espn_calendar_label() -> None:
@@ -88,10 +90,13 @@ def test_football_template_is_weekly_and_highlights_today() -> None:
     template = Path("templates/football.html.j2").read_text()
 
     assert "{{ page.scoreboard_week_label }} Scoreboard" in template
+    assert "{{ page.scoreboard_week_label }} Box Scores" in template
     assert "{{ page.week_label }} Schedule" in template
     assert 'id="scoreboard"' in template
+    assert 'id="box-scores"' in template
     assert 'id="schedule"' in template
     assert "{% for game in page.scoreboard %}" in template
+    assert "{% for game in page.box_scores %}" in template
     assert "{% for game in page.schedule %}" in template
     assert 'class="is-today"' in template
     assert "Today's NFL Games" not in template
@@ -192,6 +197,7 @@ async def test_collect_requests_and_returns_complete_espn_week(
     assert page["week_detail"] == "Aug 20-26"
     assert page["scoreboard_week_label"] == "Preseason Week 1"
     assert [game["id"] for game in page["scoreboard"]] == ["400"]
+    assert [game["id"] for game in page["box_scores"]] == ["400"]
     assert [game["id"] for game in page["schedule"]] == ["402"]
 
 
@@ -225,6 +231,7 @@ async def test_finished_week_moves_results_to_scoreboard_and_next_week_to_schedu
     assert page["scoreboard_week_label"] == "Week 1"
     assert page["week_label"] == "Week 2"
     assert [game["id"] for game in page["scoreboard"]] == ["401"]
+    assert [game["id"] for game in page["box_scores"]] == ["401"]
     assert [game["id"] for game in page["schedule"]] == ["402"]
     assert all(game["completed"] for game in page["scoreboard"])
     assert not any(game["completed"] for game in page["schedule"])
@@ -233,6 +240,10 @@ async def test_finished_week_moves_results_to_scoreboard_and_next_week_to_schedu
     assert "Week 1 Scoreboard" in html
     assert "Week 2 Schedule" in html
     assert html.index('id="scoreboard"') < html.index('id="schedule"')
+    assert html.index('id="scoreboard"') < html.index('id="box-scores"')
+    assert html.index('id="box-scores"') < html.index('id="schedule"')
+    assert "NYG 17, PHI 24" in html
+    assert 'aria-label="Box score for NYG at PHI"' in html
 
 
 @pytest.mark.asyncio

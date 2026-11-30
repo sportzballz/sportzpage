@@ -151,6 +151,7 @@ class FootballEditionGenerator:
             "canonical_path": "/football/",
             "lead": lead,
             "scoreboard": result_games,
+            "box_scores": result_games,
             "schedule": scheduled_games,
             "standings": self._standings(standings),
             "league_leaders": self._league_leaders(leaders),
@@ -216,11 +217,23 @@ class FootballEditionGenerator:
             start = event.get("date")
             start_et = datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(EASTERN) if start else None
             odds = (competition.get("odds") or [{}])[0]
+            away_team = FootballEditionGenerator._team(away)
+            home_team = FootballEditionGenerator._team(home)
+            period_count = max(
+                len(away_team["line_scores"]), len(home_team["line_scores"]), 4
+            )
+            away_team["line_scores"].extend(
+                ["—"] * (period_count - len(away_team["line_scores"]))
+            )
+            home_team["line_scores"].extend(
+                ["—"] * (period_count - len(home_team["line_scores"]))
+            )
             games.append({
                 "id": str(event.get("id", "")),
                 "name": event.get("name", "NFL game"),
-                "away": FootballEditionGenerator._team(away),
-                "home": FootballEditionGenerator._team(home),
+                "away": away_team,
+                "home": home_team,
+                "period_labels": FootballEditionGenerator._period_labels(period_count),
                 "status": status.get("description", "Scheduled"),
                 "completed": bool(status.get("completed")),
                 "detail": status.get("shortDetail") or status.get("detail") or "",
@@ -303,7 +316,21 @@ class FootballEditionGenerator:
             "score": competitor.get("score", "0"),
             "record": ((competitor.get("records") or [{}])[0]).get("summary", ""),
             "winner": competitor.get("winner", False),
+            "line_scores": [
+                str(line.get("displayValue", line.get("value", "—")))
+                for line in competitor.get("linescores") or []
+            ],
         }
+
+    @staticmethod
+    def _period_labels(period_count: int) -> list[str]:
+        labels = ["1", "2", "3", "4"]
+        if period_count > 4:
+            labels.extend(
+                "OT" if overtime == 1 else f"{overtime}OT"
+                for overtime in range(1, period_count - 3)
+            )
+        return labels[:period_count]
 
     @staticmethod
     def _select_lead(games: list[dict[str, Any]]) -> dict[str, Any] | None:
