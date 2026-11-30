@@ -97,7 +97,6 @@ class FootballEditionGenerator:
                 self._get(client, NEWS_URL, {"limit": "100"}),
                 self._get_optional(client, LEADERS_URL, {}),
             )
-        previous_games = self._games(edition_scoreboard)
         current_games = self._games(current_week)
         current_week_finished = bool(current_games) and all(
             game["completed"] for game in current_games
@@ -119,7 +118,7 @@ class FootballEditionGenerator:
         ]
         for game in scheduled_games:
             game["is_today"] = game["date"] == today.isoformat()
-        lead_game = self._select_lead_game(previous_games)
+        lead_game = self._select_lead_game(result_games)
         lead = self._lead_story(lead_game) if lead_game else None
         if lead_game and self.lead_story_service:
             generated = await self.lead_story_service.generate(
