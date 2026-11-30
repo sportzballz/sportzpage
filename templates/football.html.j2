@@ -61,7 +61,7 @@
         </tbody></table></div>{% else %}<p class="no-content">No completed NFL results are available for the previous week.</p>{% endif %}
     </section>
     <section id="box-scores" class="box-scores section football-box-scores" aria-labelledby="football-boxscores-heading">
-      <h2 id="football-boxscores-heading" class="section-heading">{{ page.scoreboard_week_label }} Box Scores</h2>
+      <h2 id="football-boxscores-heading" class="section-heading">{{ page.box_scores_week_label }} Box Scores</h2>
       {% if page.box_scores %}<div class="football-box-scores-grid">
         {% for game in page.box_scores %}<article class="football-box-score{% if game.away.abbr in page.market_teams or game.home.abbr in page.market_teams %} is-market-game{% endif %}">
           <header class="football-box-score-header">

@@ -90,7 +90,7 @@ def test_football_template_is_weekly_and_highlights_today() -> None:
     template = Path("templates/football.html.j2").read_text()
 
     assert "{{ page.scoreboard_week_label }} Scoreboard" in template
-    assert "{{ page.scoreboard_week_label }} Box Scores" in template
+    assert "{{ page.box_scores_week_label }} Box Scores" in template
     assert "{{ page.week_label }} Schedule" in template
     assert 'id="scoreboard"' in template
     assert 'id="box-scores"' in template
@@ -196,8 +196,9 @@ async def test_collect_requests_and_returns_complete_espn_week(
     assert page["week_label"] == "Preseason Week 2"
     assert page["week_detail"] == "Aug 20-26"
     assert page["scoreboard_week_label"] == "Preseason Week 1"
+    assert page["box_scores_week_label"] == "Preseason Week 2"
     assert [game["id"] for game in page["scoreboard"]] == ["400"]
-    assert [game["id"] for game in page["box_scores"]] == ["400"]
+    assert [game["id"] for game in page["box_scores"]] == ["401"]
     assert [game["id"] for game in page["schedule"]] == ["402"]
 
 
@@ -229,6 +230,7 @@ async def test_finished_week_moves_results_to_scoreboard_and_next_week_to_schedu
     page = await generator.collect()
 
     assert page["scoreboard_week_label"] == "Week 1"
+    assert page["box_scores_week_label"] == "Week 1"
     assert page["week_label"] == "Week 2"
     assert [game["id"] for game in page["scoreboard"]] == ["401"]
     assert [game["id"] for game in page["box_scores"]] == ["401"]
