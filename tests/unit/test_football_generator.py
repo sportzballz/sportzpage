@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from pathlib import Path
 
@@ -5,7 +6,13 @@ import httpx
 import pytest
 
 from src.football.ai_recap import FootballLeadStoryService
-from src.football.generator import LEADER_CATEGORIES, FootballEditionGenerator, render_football_page
+from src.football.generator import (
+    FOOTBALL_HISTORY_PATH,
+    LEADER_CATEGORIES,
+    FootballEditionGenerator,
+    render_football_page,
+    this_week_in_football,
+)
 
 
 def test_support_link_is_not_in_football_menu() -> None:
@@ -110,6 +117,19 @@ def test_football_template_is_weekly_and_highlights_today() -> None:
     assert "{% for game in page.schedule %}" in template
     assert 'class="is-today"' in template
     assert "Today's NFL Games" not in template
+    assert 'id="this-week-in-football"' in template
+    assert "This Week in Football" in template
+
+
+def test_football_history_json_and_weekly_selection() -> None:
+    payload = json.loads(FOOTBALL_HISTORY_PATH.read_text(encoding="utf-8"))
+    weekly = this_week_in_football(date(2026, 11, 30))
+
+    assert payload["event_count"] == 400
+    assert len(payload["events"]) == 400
+    assert 1 <= len(weekly["items"]) <= 5
+    assert weekly["label"] == "November 30–December 6, 2026"
+    assert any("Jerry Rice" in item["description"] for item in weekly["items"])
 
 
 def test_resolves_week_on_a_day_without_games() -> None:

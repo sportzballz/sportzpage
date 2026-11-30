@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../static/icons/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-nfl-game-leaders">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-football-history">
 </head>
 <body data-market="{{ page.market_slug }}">
   <a href="#front-page" class="skip-link">Skip to content</a>
@@ -38,6 +38,7 @@
       <li><a href="#scoreboard">Last Week’s Scores</a></li>
       <li><a href="#box-scores">Box Scores</a></li>
       <li><a href="#schedule">Upcoming Schedule</a></li>
+      <li><a href="#this-week-in-football">This Week in Football</a></li>
       <li><a href="#standings">Standings</a></li><li><a href="#league-leaders">League Leaders</a></li>
     </ul>
     <button class="print-btn" type="button" onclick="window.print()">Print</button>
@@ -54,6 +55,17 @@
         {% endif %}
       </section>
     </div>
+    {% if page.this_week_in_football['items'] %}
+    <section id="this-week-in-football" class="section football-history-week" aria-labelledby="football-history-heading">
+      <h2 id="football-history-heading" class="section-heading">This Week in Football <small>{{ page.this_week_in_football.label }}</small></h2>
+      <ol class="history-list">
+        {% for item in page.this_week_in_football['items'] %}<li class="history-item">
+          <div class="history-header"><span class="history-year">{{ item.year }}</span><h3 class="history-headline">{{ item.anniversary_label }} <small>{{ item.years_ago }} years ago</small></h3></div>
+          <p class="history-description">{{ item.description }}</p>
+        </li>{% endfor %}
+      </ol>
+    </section>
+    {% endif %}
     <section id="scoreboard" class="scoreboard section weekly-football-scoreboard"><h2 class="section-heading">{{ page.scoreboard_week_label }} Scoreboard</h2>
       {% if page.scoreboard %}<div class="standings-table-wrapper"><table class="scoreboard-table football-week-table" aria-label="{{ page.scoreboard_week_label }} NFL results">
         <thead><tr><th>Date</th><th>Matchup</th><th>Final Score</th><th>Status</th></tr></thead><tbody>

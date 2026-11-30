@@ -22,6 +22,7 @@ SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/sco
 STANDINGS_URL = "https://site.web.api.espn.com/apis/v2/sports/football/nfl/standings"
 NEWS_URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/news"
 LEADERS_URL = "https://site.api.espn.com/apis/site/v3/sports/football/nfl/leaders"
+FOOTBALL_HISTORY_PATH = Path(__file__).resolve().parents[2] / "data" / "history" / "football.json"
 NFC_EAST = {"PHI", "DAL", "NYG", "WSH"}
 LEADER_CATEGORIES = (
     "passingYards",
@@ -47,6 +48,63 @@ LEADER_TAB_LABELS = {
     "totalTouchdowns": "Total TD",
     "totalPoints": "Points",
 }
+
+
+def this_week_in_football(edition_date: date, limit: int = 5) -> dict[str, Any]:
+    week_start = edition_date - timedelta(days=edition_date.weekday())
+    week_dates = [week_start + timedelta(days=offset) for offset in range(7)]
+    anniversary_dates = {(day.month, day.day): day for day in week_dates}
+    payload = json.loads(FOOTBALL_HISTORY_PATH.read_text(encoding="utf-8"))
+    candidates = []
+    for event in payload["events"]:
+        anniversary = anniversary_dates.get((event["month"], event["day"]))
+        if not anniversary or event["year"] >= anniversary.year:
+            continue
+        text = event["description"].casefold()
+        score = sum(
+            weight
+            for phrase, weight in (
+                ("super bowl", 8),
+                ("championship", 7),
+                ("first", 5),
+                ("record", 4),
+                ("franchise", 3),
+                ("touchdown", 2),
+            )
+            if phrase in text
+        )
+        candidates.append(
+            {
+                **event,
+                "anniversary_date": anniversary,
+                "anniversary_label": anniversary.strftime("%A, %B %-d"),
+                "years_ago": anniversary.year - event["year"],
+                "score": score,
+            }
+        )
+
+    best_by_day: dict[date, dict[str, Any]] = {}
+    for event in sorted(candidates, key=lambda item: (-item["score"], -item["year"])):
+        best_by_day.setdefault(event["anniversary_date"], event)
+    selected = list(best_by_day.values())
+    if len(selected) < limit:
+        selected_ids = {(event["date"], event["description"]) for event in selected}
+        selected.extend(
+            event
+            for event in sorted(candidates, key=lambda item: (-item["score"], -item["year"]))
+            if (event["date"], event["description"]) not in selected_ids
+        )
+    selected = sorted(
+        selected[:limit],
+        key=lambda item: (item["anniversary_date"], item["year"]),
+    )
+    for event in selected:
+        event.pop("score", None)
+    week_end = week_dates[-1]
+    return {
+        "label": f"{week_start.strftime('%B %-d')}–{week_end.strftime('%B %-d, %Y')}",
+        "items": selected,
+    }
 
 
 def render_football_page(data: dict[str, Any], output_dir: Path) -> Path:
@@ -159,6 +217,9 @@ class FootballEditionGenerator:
             "standings": self._standings(standings),
             "league_leaders": self._league_leaders(leaders),
             "leaders_season_label": self._leaders_season_label(leaders),
+            "this_week_in_football": this_week_in_football(
+                self.publication_date or self.edition_date
+            ),
         }
 
     async def _get(self, client: httpx.AsyncClient, url: str, params: dict[str, str]) -> dict[str, Any]:
