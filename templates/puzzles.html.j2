@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-puzzle-page">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-puzzle-svg">
 </head>
 <body data-market="{{ page.market_slug }}">
   <a href="#puzzle-page" class="skip-link">Skip to puzzles</a>
@@ -73,7 +73,7 @@
         <h2 id="cryptogram-heading" class="section-heading">Daily Cryptogram</h2>
         <p class="puzzle-directions">Each letter stands for another. Matching cipher letters always share the same answer.</p>
         <div class="cryptogram-grid" aria-label="Cryptogram">
-          {% for char in page.cryptogram.encoded %}{% if char.isalpha() %}<label class="crypto-cell"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter for {{ char }}" data-cipher="{{ char }}"><span>{{ char }}</span></label>{% elif char == ' ' %}<span class="crypto-space" aria-hidden="true"></span>{% else %}<span class="crypto-punctuation">{{ char }}</span>{% endif %}{% endfor %}
+          {% for word in page.cryptogram.encoded.split() %}<span class="crypto-word">{% for char in word %}{% if char.isalpha() %}<label class="crypto-cell"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Letter for {{ char }}" data-cipher="{{ char }}"><span>{{ char }}</span></label>{% else %}<span class="crypto-punctuation">{{ char }}</span>{% endif %}{% endfor %}</span>{% endfor %}
         </div>
         <p class="crypto-status" role="status" aria-live="polite"></p>
         <div class="puzzle-actions"><button type="button" data-crypto-action="hint">One-letter hint</button><button type="button" data-crypto-action="check">Check</button><button type="button" data-crypto-action="reset">Reset</button><button type="button" data-crypto-action="reveal">Reveal</button></div>
@@ -87,7 +87,7 @@
     </section>
   </main>
   <footer class="site-footer"><p>The Daily Sports Page — Puzzle Edition — {{ page.edition_date }}</p></footer>
-  <script src="/static/js/puzzles.js?v=20261130-puzzle-page"></script>
+  <script src="/static/js/puzzles.js?v=20261130-puzzle-svg"></script>
   {% include "sections/web-analytics.html.j2" %}
 </body>
 </html>
