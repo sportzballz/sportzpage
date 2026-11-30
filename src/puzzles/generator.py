@@ -13,6 +13,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import chess
+import chess.svg
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from src.markets import DEFAULT_MARKET, MARKETS
@@ -126,12 +127,6 @@ CRYPTOGRAMS = (
     ),
 )
 
-PIECE_GLYPHS = {
-    "K": "♔", "Q": "♕", "R": "♖", "B": "♗", "N": "♘", "P": "♙",
-    "k": "♚", "q": "♛", "r": "♜", "b": "♝", "n": "♞", "p": "♟",
-}
-
-
 def _seed(day: date, namespace: str) -> int:
     digest = hashlib.sha256(f"tdsp:{namespace}:{day.isoformat()}".encode()).digest()
     return int.from_bytes(digest[:8], "big")
@@ -150,15 +145,12 @@ def _chess(day: date) -> dict[str, Any]:
     if len(mating_moves) != 1:
         raise ValueError("Daily chess puzzle must have exactly one mating move")
     selected["solution"] = mating_moves[0]
-    selected["board"] = [
-        [
-            PIECE_GLYPHS.get((board.piece_at(chess.square(file, rank)) or "").symbol(), "")
-            if board.piece_at(chess.square(file, rank))
-            else ""
-            for file in range(8)
-        ]
-        for rank in range(7, -1, -1)
-    ]
+    selected["board_svg"] = chess.svg.board(
+        board,
+        coordinates=False,
+        size=None,
+        colors={"square light": "#eee5cf", "square dark": "#8f775c"},
+    )
     return selected
 
 

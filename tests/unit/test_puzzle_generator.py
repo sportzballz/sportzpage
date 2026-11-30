@@ -40,6 +40,8 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     assert 'id="bridge"' in html
     assert 'id="cryptogram"' in html
     assert "Yesterday’s Answers" in html
+    assert '<svg xmlns="http://www.w3.org/2000/svg"' in html
+    assert "chess-square" not in html
     assert 'data-crypto-action="check"' in html
     assert 'href="/subscriber/current/puzzles/"' in html
     assert (tmp_path / "edition.json").exists()

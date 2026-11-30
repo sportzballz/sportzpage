@@ -661,24 +661,18 @@ body {
 .bridge-auction { font-size: 0.83rem; }
 
 .chess-board {
-  display: grid;
-  width: min(100%, 25rem);
+  width: min(100%, 22rem);
   margin: 0.6rem auto;
-  grid-template-columns: repeat(8, 1fr);
   border: 2px solid var(--color-border-dark);
   aspect-ratio: 1;
+  overflow: hidden;
 }
 
-.chess-square {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  font-size: clamp(1.35rem, 3vw, 2.25rem);
-  line-height: 1;
+.chess-board svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-
-.chess-square.light { background: #eee5cf; }
-.chess-square.dark { background: #8f775c; }
 
 .puzzle-hint {
   margin: 0.45rem 0;
@@ -797,7 +791,6 @@ body {
   .puzzle-grid { grid-template-columns: 1fr; }
   .cryptogram-puzzle { grid-column: auto; }
   .yesterday-answers > div { grid-template-columns: 1fr; gap: 0; }
-  .chess-square { font-size: clamp(1.25rem, 9vw, 2.2rem); }
 }
 
 @media print {

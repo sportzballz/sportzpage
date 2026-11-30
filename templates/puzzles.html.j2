@@ -46,9 +46,7 @@
         <p class="puzzle-number">Puzzle No. {{ page.edition_date.strftime('%j') }}-C</p>
         <h2 id="chess-heading" class="section-heading">Chess Corner</h2>
         <p class="puzzle-prompt">{{ page.chess.prompt }}</p>
-        <div class="chess-board" role="img" aria-label="Chess position. White pieces are at the bottom of the board.">
-          {% for row in page.chess.board %}{% set rank = 8 - loop.index0 %}{% for piece in row %}<span class="chess-square {{ 'dark' if (loop.index0 + rank) % 2 else 'light' }}">{{ piece }}</span>{% endfor %}{% endfor %}
-        </div>
+        <div class="chess-board" role="img" aria-label="Chess position. White pieces are at the bottom of the board.">{{ page.chess.board_svg|safe }}</div>
         <details class="puzzle-hint"><summary>Hint</summary><p>{{ page.chess.hint }}</p></details>
         <button class="puzzle-reveal" type="button" data-reveal="chess-solution">Reveal solution</button>
         <div id="chess-solution" class="puzzle-solution" hidden><strong>{{ page.chess.solution }}</strong><p>{{ page.chess.explanation }}</p></div>
