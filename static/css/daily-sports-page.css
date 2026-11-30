@@ -819,6 +819,30 @@ body {
 .crypto-status { min-height: 1.2em; font: 700 0.7rem/1.2 var(--font-sans); }
 .puzzle-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 
+.joke-card {
+  grid-column: 1 / -1;
+  padding-inline: clamp(1rem, 5vw, 4rem);
+  text-align: center;
+}
+
+.joke-setup {
+  margin: 0.8rem auto 0.5rem;
+  font: 700 clamp(1rem, 2vw, 1.3rem)/1.35 var(--font-serif);
+}
+
+.joke-punchline {
+  margin: 0 auto;
+  font: italic 600 clamp(1rem, 2vw, 1.25rem)/1.35 var(--font-serif);
+}
+
+.joke-credit {
+  margin: 0.65rem 0 0;
+  color: var(--color-text-muted);
+  font: 700 0.62rem/1 var(--font-sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
 .yesterday-answers {
   margin-top: 0.8rem;
   border-top: 5px double var(--color-border-dark);

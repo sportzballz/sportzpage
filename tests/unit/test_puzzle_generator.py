@@ -15,6 +15,7 @@ def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
     assert first["bridge"] == repeated["bridge"]
     assert first["cryptogram"]["encoded"] != first["cryptogram"]["answer"]
     assert first["cryptogram"] != following["cryptogram"]
+    assert first["joke"] == repeated["joke"]
 
 
 def test_chess_puzzle_has_exactly_one_checkmate() -> None:
@@ -59,6 +60,9 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     assert "The bidding" in html
     assert "Opening lead:" in html
     assert 'id="cryptogram"' in html
+    assert 'id="joke"' in html
+    assert "Joke of the Day" in html
+    assert "Daily Sports Page Staff" in html
     assert "Yesterday’s Answers" in html
     assert '<svg xmlns="http://www.w3.org/2000/svg"' in html
     assert "chess-square" not in html

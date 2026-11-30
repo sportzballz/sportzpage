@@ -127,6 +127,49 @@ CRYPTOGRAMS = (
     ),
 )
 
+JOKES = (
+    (
+        "Why did the relief pitcher bring a newspaper to the bullpen?",
+        "He wanted something to read between editions.",
+    ),
+    (
+        "Why was the box score such a good storyteller?",
+        "It always knew how to get to the point — one run at a time.",
+    ),
+    (
+        "What did the football coach order with his morning coffee?",
+        "A fresh set of downs.",
+    ),
+    (
+        "Why did the basketball player subscribe to the morning paper?",
+        "He liked getting the scoop before the opening tip.",
+    ),
+    (
+        "Why did the hockey puck refuse to read the standings?",
+        "It was tired of being pushed around the table.",
+    ),
+    (
+        "What is a sportswriter's favorite breakfast?",
+        "A bowl of scoops with a side of breaking news.",
+    ),
+    (
+        "Why did the umpire take the newspaper to home plate?",
+        "He wanted to make the right call after reviewing the edition.",
+    ),
+    (
+        "Why was the newspaper invited into the locker room?",
+        "It always had good coverage.",
+    ),
+    (
+        "What did the scoreboard say after a long night?",
+        "Do not worry — tomorrow's paper will explain everything.",
+    ),
+    (
+        "Why did the fan read the sports page backward?",
+        "He wanted to see his team come from behind.",
+    ),
+)
+
 def _seed(day: date, namespace: str) -> int:
     digest = hashlib.sha256(f"tdsp:{namespace}:{day.isoformat()}".encode()).digest()
     return int.from_bytes(digest[:8], "big")
@@ -208,6 +251,11 @@ def _cryptogram(day: date) -> dict[str, Any]:
     }
 
 
+def _joke(day: date) -> dict[str, str]:
+    setup, punchline = JOKES[_seed(day, "joke") % len(JOKES)]
+    return {"setup": setup, "punchline": punchline}
+
+
 def puzzle_page(day: date) -> dict[str, Any]:
     return {
         "edition_date": day,
@@ -218,6 +266,7 @@ def puzzle_page(day: date) -> dict[str, Any]:
         "chess": _chess(day),
         "bridge": _bridge(day),
         "cryptogram": _cryptogram(day),
+        "joke": _joke(day),
         "yesterday": {
             "date": day - timedelta(days=1),
             "chess": _chess(day - timedelta(days=1))["solution"],

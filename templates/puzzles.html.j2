@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-bridge-deal">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-daily-joke">
 </head>
 <body data-market="{{ page.market_slug }}">
   <a href="#puzzle-page" class="skip-link">Skip to puzzles</a>
@@ -31,6 +31,7 @@
     <li><a href="#chess">Chess Corner</a></li>
     <li><a href="#bridge">Bridge Hand</a></li>
     <li><a href="#cryptogram">Cryptogram</a></li>
+    <li><a href="#joke">Joke of the Day</a></li>
     <li><a href="#answers">Yesterday’s Answers</a></li>
   </ul><button class="print-btn" type="button" onclick="window.print()">Print</button></nav>
 
@@ -85,6 +86,14 @@
         <p class="crypto-status" role="status" aria-live="polite"></p>
         <div class="puzzle-actions"><button type="button" data-crypto-action="hint">One-letter hint</button><button type="button" data-crypto-action="check">Check</button><button type="button" data-crypto-action="reset">Reset</button><button type="button" data-crypto-action="reveal">Reveal</button></div>
         <div class="puzzle-solution crypto-answer" hidden><strong>{{ page.cryptogram.answer|title }}</strong><p>— {{ page.cryptogram.attribution }}</p></div>
+      </section>
+
+      <section id="joke" class="section puzzle-card joke-card" aria-labelledby="joke-heading">
+        <p class="puzzle-number">The Daily Chuckle</p>
+        <h2 id="joke-heading" class="section-heading">Joke of the Day</h2>
+        <p class="joke-setup">{{ page.joke.setup }}</p>
+        <p class="joke-punchline">{{ page.joke.punchline }}</p>
+        <p class="joke-credit">— Daily Sports Page Staff</p>
       </section>
     </div>
 
