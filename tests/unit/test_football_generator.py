@@ -195,9 +195,9 @@ async def test_collect_requests_and_returns_complete_espn_week(
     }) in calls
     assert page["week_label"] == "Preseason Week 2"
     assert page["week_detail"] == "Aug 20-26"
-    assert page["scoreboard_week_label"] == "Preseason Week 1"
+    assert page["scoreboard_week_label"] == "Preseason Week 2"
     assert page["box_scores_week_label"] == "Preseason Week 2"
-    assert [game["id"] for game in page["scoreboard"]] == ["400"]
+    assert [game["id"] for game in page["scoreboard"]] == ["401"]
     assert [game["id"] for game in page["box_scores"]] == ["401"]
     assert [game["id"] for game in page["schedule"]] == ["402"]
 

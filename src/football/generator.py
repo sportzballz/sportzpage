@@ -102,17 +102,17 @@ class FootballEditionGenerator:
         current_week_finished = bool(current_games) and all(
             game["completed"] for game in current_games
         )
-        result_week_number = week["number"] if current_week_finished else (
+        current_completed_games = [game for game in current_games if game["completed"]]
+        previous_completed_games = [
+            game for game in self._games(previous_week) if game["completed"]
+        ]
+        result_games = current_completed_games or previous_completed_games
+        result_week_number = week["number"] if current_completed_games else (
             week["number"] - 1 if week["number"] else None
         )
         schedule_week_number = (
             week["number"] + 1 if current_week_finished and week["number"] else week["number"]
         )
-        result_source = current_games if current_week_finished else self._games(previous_week)
-        result_games = [game for game in result_source if game["completed"]]
-        current_completed_games = [game for game in current_games if game["completed"]]
-        box_score_games = current_completed_games or result_games
-        box_score_week_number = week["number"] if current_completed_games else result_week_number
         scheduled_games = [
             game for game in (self._games(next_week) if current_week_finished else current_games)
             if not game["completed"]
@@ -148,14 +148,14 @@ class FootballEditionGenerator:
             "week_label": self._week_label(week, schedule_week_number),
             "week_detail": self._week_detail(week, schedule_week_number),
             "scoreboard_week_label": self._week_label(week, result_week_number),
-            "box_scores_week_label": self._week_label(week, box_score_week_number),
+            "box_scores_week_label": self._week_label(week, result_week_number),
             "market_slug": DEFAULT_MARKET.slug,
             "market_label": DEFAULT_MARKET.label,
             "market_teams": list(DEFAULT_MARKET.football_teams),
             "canonical_path": "/football/",
             "lead": lead,
             "scoreboard": result_games,
-            "box_scores": box_score_games,
+            "box_scores": result_games,
             "schedule": scheduled_games,
             "standings": self._standings(standings),
             "league_leaders": self._league_leaders(leaders),
