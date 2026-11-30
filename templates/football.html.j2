@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../static/icons/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-nfl-box-scores">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-nfl-game-leaders">
 </head>
 <body data-market="{{ page.market_slug }}">
   <a href="#front-page" class="skip-link">Skip to content</a>
@@ -75,6 +75,13 @@
               <tr{% if game.home.winner %} class="winner"{% endif %}><th scope="row">{{ game.home.abbr }}{% if game.home.record %}<small>{{ game.home.record }}</small>{% endif %}</th>{% for score in game.home.line_scores %}<td>{{ score }}</td>{% endfor %}<td><strong>{{ game.home.score }}</strong></td></tr>
             </tbody>
           </table></div>
+          {% if game.game_leaders %}<div class="football-game-leaders" aria-label="Notable game statistics">
+            {% for leader in game.game_leaders %}<div class="football-game-leader">
+              <span>{{ leader.label }}</span>
+              <strong>{{ leader.name }}{% if leader.team %}, {{ leader.team }}{% endif %}</strong>
+              <small>{{ leader.value }}</small>
+            </div>{% endfor %}
+          </div>{% endif %}
         </article>{% endfor %}
       </div>{% else %}<p class="no-content">No completed NFL box scores are available for the previous week.</p>{% endif %}
     </section>

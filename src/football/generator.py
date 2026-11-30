@@ -222,6 +222,13 @@ class FootballEditionGenerator:
             odds = (competition.get("odds") or [{}])[0]
             away_team = FootballEditionGenerator._team(away)
             home_team = FootballEditionGenerator._team(home)
+            team_abbr_by_id = {
+                str((competitor.get("team") or {}).get("id")): (
+                    competitor.get("team") or {}
+                ).get("abbreviation", "")
+                for competitor in competitors
+                if (competitor.get("team") or {}).get("id") is not None
+            }
             period_count = max(
                 len(away_team["line_scores"]), len(home_team["line_scores"]), 4
             )
@@ -237,6 +244,9 @@ class FootballEditionGenerator:
                 "away": away_team,
                 "home": home_team,
                 "period_labels": FootballEditionGenerator._period_labels(period_count),
+                "game_leaders": FootballEditionGenerator._game_leaders(
+                    competition, team_abbr_by_id
+                ),
                 "status": status.get("description", "Scheduled"),
                 "completed": bool(status.get("completed")),
                 "detail": status.get("shortDetail") or status.get("detail") or "",
@@ -334,6 +344,36 @@ class FootballEditionGenerator:
                 for overtime in range(1, period_count - 3)
             )
         return labels[:period_count]
+
+    @staticmethod
+    def _game_leaders(
+        competition: dict[str, Any], team_abbr_by_id: dict[str, str]
+    ) -> list[dict[str, str]]:
+        labels = {
+            "passingYards": "Passing",
+            "rushingYards": "Rushing",
+            "receivingYards": "Receiving",
+        }
+        leaders: list[dict[str, str]] = []
+        categories = {
+            category.get("name"): category
+            for category in competition.get("leaders") or []
+        }
+        for category_name, label in labels.items():
+            leader = ((categories.get(category_name) or {}).get("leaders") or [{}])[0]
+            athlete = leader.get("athlete") or {}
+            if not athlete.get("displayName") or not leader.get("displayValue"):
+                continue
+            team_id = str((leader.get("team") or athlete.get("team") or {}).get("id", ""))
+            leaders.append({
+                "category": category_name,
+                "label": label,
+                "name": str(athlete["displayName"]),
+                "position": str((athlete.get("position") or {}).get("abbreviation", "")),
+                "team": str(team_abbr_by_id.get(team_id, "")),
+                "value": str(leader["displayValue"]),
+            })
+        return leaders
 
     @staticmethod
     def _select_lead(games: list[dict[str, Any]]) -> dict[str, Any] | None:

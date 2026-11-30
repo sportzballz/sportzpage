@@ -38,8 +38,13 @@ def _event(event_id: str, away: str, home: str, completed: bool = True) -> dict:
         "competitions": [{
             "venue": {"fullName": "The Linc"},
             "competitors": [
-                {"homeAway": "away", "score": "17", "winner": False, "linescores": [{"displayValue": value} for value in ("7", "3", "0", "7")], "team": {"abbreviation": away, "displayName": away}},
-                {"homeAway": "home", "score": "24", "winner": True, "linescores": [{"displayValue": value} for value in ("7", "7", "3", "7")], "team": {"abbreviation": home, "displayName": home}},
+                {"homeAway": "away", "score": "17", "winner": False, "linescores": [{"displayValue": value} for value in ("7", "3", "0", "7")], "team": {"id": "1", "abbreviation": away, "displayName": away}},
+                {"homeAway": "home", "score": "24", "winner": True, "linescores": [{"displayValue": value} for value in ("7", "7", "3", "7")], "team": {"id": "2", "abbreviation": home, "displayName": home}},
+            ],
+            "leaders": [
+                {"name": "passingYards", "leaders": [{"displayValue": "24/31, 286 YDS, 2 TD", "athlete": {"displayName": "Test Quarterback", "position": {"abbreviation": "QB"}}, "team": {"id": "2"}}]},
+                {"name": "rushingYards", "leaders": [{"displayValue": "18 CAR, 104 YDS", "athlete": {"displayName": "Test Runner", "position": {"abbreviation": "RB"}}, "team": {"id": "1"}}]},
+                {"name": "receivingYards", "leaders": [{"displayValue": "7 REC, 112 YDS, 1 TD", "athlete": {"displayName": "Test Receiver", "position": {"abbreviation": "WR"}}, "team": {"id": "2"}}]},
             ],
             "status": {"type": {"description": "Final", "completed": completed}},
         }],
@@ -57,6 +62,11 @@ def test_parses_espn_nfl_scoreboard_event() -> None:
     assert games[0]["date_label"] == "Thu, Aug 20"
     assert games[0]["period_labels"] == ["1", "2", "3", "4"]
     assert games[0]["away"]["line_scores"] == ["7", "3", "0", "7"]
+    assert games[0]["game_leaders"] == [
+        {"category": "passingYards", "label": "Passing", "name": "Test Quarterback", "position": "QB", "team": "PHI", "value": "24/31, 286 YDS, 2 TD"},
+        {"category": "rushingYards", "label": "Rushing", "name": "Test Runner", "position": "RB", "team": "NYG", "value": "18 CAR, 104 YDS"},
+        {"category": "receivingYards", "label": "Receiving", "name": "Test Receiver", "position": "WR", "team": "PHI", "value": "7 REC, 112 YDS, 1 TD"},
+    ]
 
 
 def test_week_context_uses_espn_calendar_label() -> None:
@@ -248,6 +258,8 @@ async def test_finished_week_moves_results_to_scoreboard_and_next_week_to_schedu
     assert html.index('id="box-scores"') < html.index('id="schedule"')
     assert "NYG 17, PHI 24" in html
     assert 'aria-label="Box score for NYG at PHI"' in html
+    assert "Test Quarterback, PHI" in html
+    assert "24/31, 286 YDS, 2 TD" in html
 
 
 @pytest.mark.asyncio
