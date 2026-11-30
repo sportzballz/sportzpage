@@ -266,7 +266,7 @@ def test_production_urls_use_sportzpage_path():
     edition = make_minimal_edition()
     html = make_renderer().render(edition)
     assert 'href="https://thedailysportspage.com/subscriber/current/"' in html
-    assert 'href="static/css/daily-sports-page.css?v=20260930-postseason-score"' in html
+    assert 'href="static/css/daily-sports-page.css?v=20261130-editorial-refresh"' in html
     assert 'src="static/js/daily-sports-page.js?v=20260930-postseason-score"' in html
 
 
@@ -425,4 +425,4 @@ def test_lead_story_renders():
     html = renderer.render(edition)
     assert "Yankees Win World Series" in html
     assert "Daily Sports Page Staff" in html
-    assert "daily-sports-page.css?v=20260930-postseason-score" in html
+    assert "daily-sports-page.css?v=20261130-editorial-refresh" in html

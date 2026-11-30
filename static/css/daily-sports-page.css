@@ -162,7 +162,11 @@ body {
 .sport-tab + .sport-tab { border-left: 0; }
 .sport-tab:hover,
 .sport-tab:focus-visible { background: #ddd8ca; }
-.sport-tab.is-active { background: #8b1e2d; color: #fff; }
+.sport-tab.is-active {
+  background: #fffdf7;
+  color: var(--color-text);
+  box-shadow: inset 0 -3px var(--color-text);
+}
 
 .games-grid,
 .standings-grid,
@@ -1641,7 +1645,7 @@ body {
    ========================================================= */
 
 :root {
-  --color-bg: #eeeae0;
+  --color-bg: #f7f3e8;
   --color-text: #111;
   --color-text-muted: #353535;
   --color-border: #777;
@@ -1692,9 +1696,9 @@ caption {
 
 .masthead {
   margin: 0.35rem 0 0;
-  padding: 0.25rem 0 0.4rem;
+  padding: 0.55rem 0 0.65rem;
   border-top: 1px solid var(--color-border-dark);
-  border-bottom: 5px double var(--color-border-dark);
+  border-bottom: 3px double var(--color-border-dark);
 }
 
 .masthead-kicker {
@@ -1712,10 +1716,10 @@ caption {
 .masthead-kicker strong { font-size: 0.9rem; }
 
 .masthead-title {
-  margin: 0.16rem 0 0.08rem;
-  font-size: clamp(2.35rem, 6vw, 5.5rem);
-  line-height: 0.92;
-  letter-spacing: -0.015em;
+  margin: 0.35rem 0 0.22rem;
+  font-size: clamp(2.2rem, 5.4vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.005em;
 }
 
 .masthead-meta {
