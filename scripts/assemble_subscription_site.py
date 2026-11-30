@@ -101,6 +101,7 @@ def _privacy_policy() -> str:
 
       <h3>Information we process</h3>
       <p><strong>Website analytics.</strong> We use Cloudflare Web Analytics to understand aggregate traffic, such as page views, referring pages, approximate region, and browser or device type. The Daily Sports Page does not use this service to build advertising profiles or identify individual readers.</p>
+      <p><strong>Subscriber analytics.</strong> After a valid Apple or Google subscription is verified, we assign a one-way pseudonymous identifier that is not an Apple ID, email address, purchase token, or payment credential. We use it to understand which TDSP sections are read, visit frequency, time of day, device category, selected market, and approximate country, region, or city when available. Raw network addresses are not stored in the subscriber analytics record. These records are retained for up to 180 days.</p>
       <p><strong>Reader feedback.</strong> If you submit a Letter to the Editor, we receive the category, message, page address, and submission time. A one-way daily hash derived from the network address is used only to enforce the limit of three submissions per day; the raw address is not stored in the feedback record.</p>
       <p><strong>Subscriptions.</strong> Purchases are processed by Apple through StoreKit. Apple handles payment and billing information. The app checks subscription product and entitlement information supplied by Apple, but The Daily Sports Page does not receive your payment-card details.</p>
       <p><strong>Preferences and offline content.</strong> Your selected market and downloaded edition may be stored on your device so the app and website remember your preferences and can provide offline reading.</p>
@@ -116,7 +117,7 @@ def _privacy_policy() -> str:
       </ul>
 
       <h3>Retention</h3>
-      <p>Reader feedback is retained for up to 180 days. Daily rate-limit records expire after approximately two days. Local preferences and cached editions remain on your device until the app data is removed or cleared. Apple and Cloudflare process information under their own retention practices.</p>
+      <p>Reader feedback is retained for up to 180 days. Pseudonymous subscriber analytics are also retained for up to 180 days. Daily rate-limit records expire after approximately two days. Local preferences and cached editions remain on your device until the app data is removed or cleared. Apple and Cloudflare process information under their own retention practices.</p>
 
       <h3>Sharing and services</h3>
       <p>We do not sell personal information. Information is processed only as needed by service providers that operate the site and app, including Apple, Cloudflare, Amazon Web Services, and the email service used to deliver submitted feedback. The homepage also links to Buy Me a Coffee; information you provide there is governed by that service's privacy policy.</p>

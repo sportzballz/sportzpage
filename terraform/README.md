@@ -9,6 +9,8 @@ This stack owns the production infrastructure for `thedailysportspage.com`:
 - GitHub Actions OIDC provider and a repository-scoped deployment role.
 - CloudFront standard access logs (v2) in JSON in a private, encrypted S3 bucket
   and retained for 90 days by default.
+- pseudonymous subscriber page analytics in DynamoDB, retained for 180 days,
+  without raw IP addresses, Apple IDs, emails, or purchase tokens.
 
 Resources are created in the SportzBallz AWS account through the `openclaw-agent`
 profile. State is stored separately in the existing protected backend at
@@ -54,6 +56,19 @@ The cookie-signing private key and Google Play service-account JSON live in Secr
 Manager and must never be committed or placed in Terraform state. Their secret names
 are `thedailysportspage/subscriber-cookie-private-key` and
 `thedailysportspage/google-play-service-account`.
+
+## Subscription analytics
+
+Successful Apple or Google entitlement verification issues a signed, HttpOnly
+pseudonymous analytics cookie. Subscriber pages send one first-party page-view event
+to `/api/analytics`. Run the private report locally with:
+
+```bash
+python scripts/subscription_analytics_report.py --days 30
+```
+
+The report includes active subscribers, sessions, visit frequency, pages and sports
+read, selected markets, Eastern time-of-day, device/platform, and coarse location.
 
 Each run also creates internal delivery artifacts under `/delivery/current/` for
 a concise HTML digest, full HTML, print-ready HTML, and the public edition URL.

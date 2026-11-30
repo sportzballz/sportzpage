@@ -159,7 +159,7 @@ async function verifyGooglePurchase(purchaseToken) {
   const matchingItems = (purchase.lineItems || []).filter((item) => item.productId === PRODUCT_ID);
   const expiresAt = Math.max(...matchingItems.map((item) => Date.parse(item.expiryTime)));
   if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) throw new Error("Google Play subscription has expired");
-  return { expiresDate: expiresAt };
+  return { expiresDate: expiresAt, analyticsSubject: `google:${purchaseToken}` };
 }
 
 function cloudFrontBase64(buffer) {
@@ -170,7 +170,36 @@ function cloudFrontBase64(buffer) {
     .replaceAll("/", "~");
 }
 
-async function issueCookies(transaction) {
+async function getCookiePrivateKey() {
+  if (!cookiePrivateKey) {
+    const result = await secrets.send(
+      new GetSecretValueCommand({ SecretId: COOKIE_PRIVATE_KEY_SECRET }),
+    );
+    cookiePrivateKey = result.SecretString;
+  }
+  return cookiePrivateKey;
+}
+
+function analyticsCookie(transaction, platform, expiresAt, privateKey) {
+  const subject = transaction.analyticsSubject
+    || transaction.originalTransactionId
+    || transaction.transactionId;
+  if (!subject) throw new Error("Subscription is missing a stable identifier");
+  const subscriberId = crypto
+    .createHmac("sha256", privateKey)
+    .update(`tdsp-analytics-id:v1:${platform}:${subject}`)
+    .digest("base64url")
+    .slice(0, 32);
+  const payload = `v1.${platform}.${subscriberId}`;
+  const signature = crypto
+    .createHmac("sha256", privateKey)
+    .update(`tdsp-analytics-cookie:${payload}`)
+    .digest("base64url");
+  const maxAge = Math.max(1, expiresAt - Math.floor(Date.now() / 1000));
+  return `TDSP-Analytics=${payload}.${signature}; Domain=${COOKIE_DOMAIN}; Path=/; Max-Age=${maxAge}; Secure; HttpOnly; SameSite=Lax`;
+}
+
+async function issueCookies(transaction, platform) {
   const nowSeconds = Math.floor(Date.now() / 1000);
   const transactionExpiry = Math.floor(transaction.expiresDate / 1000);
   const expiresAt = Math.min(transactionExpiry, nowSeconds + MAX_SESSION_SECONDS);
@@ -180,18 +209,14 @@ async function issueCookies(transaction) {
       Condition: { DateLessThan: { "AWS:EpochTime": expiresAt } },
     }],
   });
-  if (!cookiePrivateKey) {
-    const result = await secrets.send(
-      new GetSecretValueCommand({ SecretId: COOKIE_PRIVATE_KEY_SECRET }),
-    );
-    cookiePrivateKey = result.SecretString;
-  }
+  await getCookiePrivateKey();
   const signature = crypto.sign("RSA-SHA1", Buffer.from(policy), cookiePrivateKey);
   const attributes = `Domain=${COOKIE_DOMAIN}; Path=/subscriber; Max-Age=${expiresAt - nowSeconds}; Secure; HttpOnly; SameSite=Lax`;
   return [
     `CloudFront-Policy=${cloudFrontBase64(Buffer.from(policy))}; ${attributes}`,
     `CloudFront-Signature=${cloudFrontBase64(signature)}; ${attributes}`,
     `CloudFront-Key-Pair-Id=${KEY_PAIR_ID}; ${attributes}`,
+    analyticsCookie(transaction, platform, expiresAt, cookiePrivateKey),
   ];
 }
 
@@ -218,10 +243,11 @@ exports.handler = async (event) => {
 
   try {
     const isGoogle = event.rawPath?.endsWith("/google");
+    const platform = isGoogle ? "android" : "ios";
     const transaction = isGoogle
       ? await verifyGooglePurchase(body.purchaseToken)
       : verifyAppleTransaction(body.signedTransaction);
-    const cookies = await issueCookies(transaction);
+    const cookies = await issueCookies(transaction, platform);
     return {
       statusCode: 302,
       headers: {
