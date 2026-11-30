@@ -31,6 +31,23 @@ def test_chess_puzzle_has_exactly_one_checkmate() -> None:
     assert mates == [puzzle["solution"]]
 
 
+def test_bridge_deal_contains_every_card_once() -> None:
+    bridge = puzzle_page(date(2026, 11, 30))["bridge"]
+    cards = []
+    for hand in bridge["hands"].values():
+        hand_cards = [
+            (suit, rank)
+            for suit, holding in hand.items()
+            for rank in holding.split()
+            if rank != "—"
+        ]
+        assert len(hand_cards) == 13
+        cards.extend(hand_cards)
+
+    assert len(cards) == 52
+    assert len(set(cards)) == 52
+
+
 def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     page = puzzle_page(date(2026, 11, 30))
     html = render_puzzle_page(page, tmp_path).read_text()
@@ -38,6 +55,9 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     assert "The Puzzle Page" in html
     assert 'id="chess"' in html
     assert 'id="bridge"' in html
+    assert 'class="bridge-deal"' in html
+    assert "The bidding" in html
+    assert "Opening lead:" in html
     assert 'id="cryptogram"' in html
     assert "Yesterday’s Answers" in html
     assert '<svg xmlns="http://www.w3.org/2000/svg"' in html

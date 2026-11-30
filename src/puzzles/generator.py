@@ -55,7 +55,7 @@ BRIDGE_PUZZLES = (
     {
         "dealer": "South",
         "vulnerability": "Neither side",
-        "auction": "You are first to speak.",
+        "auction_rows": (("—", "—", "—", "?"),),
         "hand": {"spades": "A 8 4", "hearts": "K Q 7", "diamonds": "A J 6", "clubs": "Q 10 8 3"},
         "question": "What is your opening bid?",
         "answer": "1NT",
@@ -67,7 +67,7 @@ BRIDGE_PUZZLES = (
     {
         "dealer": "South",
         "vulnerability": "North–South",
-        "auction": "You are first to speak.",
+        "auction_rows": (("—", "—", "—", "?"),),
         "hand": {"spades": "A K J 9 6", "hearts": "8 4", "diamonds": "K Q 7", "clubs": "9 6 2"},
         "question": "What is your opening bid?",
         "answer": "1♠",
@@ -79,7 +79,7 @@ BRIDGE_PUZZLES = (
     {
         "dealer": "South",
         "vulnerability": "East–West",
-        "auction": "West opens 1♦; North passes; East passes.",
+        "auction_rows": (("1♦", "Pass", "Pass", "?"),),
         "hand": {"spades": "K Q 10 7 4", "hearts": "A 9 5", "diamonds": "8 3", "clubs": "J 7 2"},
         "question": "What is your call?",
         "answer": "1♠",
@@ -91,7 +91,7 @@ BRIDGE_PUZZLES = (
     {
         "dealer": "South",
         "vulnerability": "Both sides",
-        "auction": "You are first to speak.",
+        "auction_rows": (("—", "—", "—", "?"),),
         "hand": {"spades": "A K Q", "hearts": "A J 8", "diamonds": "K Q 9", "clubs": "A 10 7 4"},
         "question": "What is your opening bid?",
         "answer": "2♣",
@@ -155,7 +155,37 @@ def _chess(day: date) -> dict[str, Any]:
 
 
 def _bridge(day: date) -> dict[str, Any]:
-    return dict(BRIDGE_PUZZLES[_seed(day, "bridge") % len(BRIDGE_PUZZLES)])
+    selected = dict(BRIDGE_PUZZLES[_seed(day, "bridge") % len(BRIDGE_PUZZLES)])
+    suit_names = ("spades", "hearts", "diamonds", "clubs")
+    ranks = ("A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2")
+    south_cards = {
+        (suit, rank)
+        for suit in suit_names
+        for rank in selected["hand"][suit].split()
+    }
+    remaining = [
+        (suit, rank)
+        for suit in suit_names
+        for rank in ranks
+        if (suit, rank) not in south_cards
+    ]
+    rng = random.Random(_seed(day, "bridge-deal"))  # noqa: S311 - reproducible daily deal
+    rng.shuffle(remaining)
+
+    def format_hand(cards: list[tuple[str, str]]) -> dict[str, str]:
+        return {
+            suit: " ".join(rank for rank in ranks if (suit, rank) in cards) or "—"
+            for suit in suit_names
+        }
+
+    selected["hands"] = {
+        "south": selected["hand"],
+        "north": format_hand(remaining[0:13]),
+        "east": format_hand(remaining[13:26]),
+        "west": format_hand(remaining[26:39]),
+    }
+    selected["opening_lead"] = "Not yet determined — this is a bidding problem."
+    return selected
 
 
 def _cryptogram(day: date) -> dict[str, Any]:

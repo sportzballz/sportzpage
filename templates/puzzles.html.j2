@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-puzzle-svg">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-bridge-deal">
 </head>
 <body data-market="{{ page.market_slug }}">
   <a href="#puzzle-page" class="skip-link">Skip to puzzles</a>
@@ -56,13 +56,20 @@
         <p class="puzzle-number">Puzzle No. {{ page.edition_date.strftime('%j') }}-B</p>
         <h2 id="bridge-heading" class="section-heading">The Bridge Table</h2>
         <div class="bridge-meta"><span>Dealer: {{ page.bridge.dealer }}</span><span>Vulnerable: {{ page.bridge.vulnerability }}</span></div>
-        <div class="bridge-hand" aria-label="South hand">
-          <div><span class="suit black">♠</span><strong>{{ page.bridge.hand.spades }}</strong></div>
-          <div><span class="suit red">♥</span><strong>{{ page.bridge.hand.hearts }}</strong></div>
-          <div><span class="suit red">♦</span><strong>{{ page.bridge.hand.diamonds }}</strong></div>
-          <div><span class="suit black">♣</span><strong>{{ page.bridge.hand.clubs }}</strong></div>
+        <div class="bridge-deal" aria-label="Four-hand bridge deal">
+          {% for direction in ['north', 'west', 'east', 'south'] %}
+          <div class="bridge-hand bridge-hand-{{ direction }}">
+            <h3>{{ direction|title }}{% if direction|title == page.bridge.dealer %} (D){% endif %}</h3>
+            <div><span class="suit black">♠</span><strong>{{ page.bridge.hands[direction].spades }}</strong></div>
+            <div><span class="suit red">♥</span><strong>{{ page.bridge.hands[direction].hearts }}</strong></div>
+            <div><span class="suit red">♦</span><strong>{{ page.bridge.hands[direction].diamonds }}</strong></div>
+            <div><span class="suit black">♣</span><strong>{{ page.bridge.hands[direction].clubs }}</strong></div>
+          </div>
+          {% endfor %}
+          <div class="bridge-table-mark" aria-hidden="true"><span>N</span><span>W</span><span>E</span><span>S</span></div>
         </div>
-        <p class="bridge-auction">{{ page.bridge.auction }}</p>
+        <table class="bridge-auction"><caption>The bidding</caption><thead><tr><th>West</th><th>North</th><th>East</th><th>South</th></tr></thead><tbody>{% for round in page.bridge.auction_rows %}<tr>{% for call in round %}<td>{{ call }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+        <p class="bridge-lead"><strong>Opening lead:</strong> {{ page.bridge.opening_lead }}</p>
         <p class="puzzle-prompt">{{ page.bridge.question }}</p>
         <button class="puzzle-reveal" type="button" data-reveal="bridge-solution">Reveal answer</button>
         <div id="bridge-solution" class="puzzle-solution" hidden><strong>{{ page.bridge.answer }}</strong><p>{{ page.bridge.explanation }}</p></div>
