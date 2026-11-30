@@ -79,6 +79,40 @@ def summarize(items: list[dict], days: int) -> dict:
         )
         locations[location or "unknown"] += 1
 
+    subscriber_events: dict[str, list[tuple[dict, datetime]]] = defaultdict(list)
+    for item, occurred in events:
+        subscriber_events[str(item.get("subscriber_id", "unknown"))].append((item, occurred))
+
+    subscriber_breakdown = []
+    for subscriber_id, activity in subscriber_events.items():
+        activity.sort(key=lambda entry: entry[1], reverse=True)
+        page_counts = Counter(str(item.get("page_path", "unknown")) for item, _ in activity)
+        session_ids = {str(item.get("session_id", "unknown")) for item, _ in activity}
+        active_days = {occurred.astimezone(EASTERN).date().isoformat() for _, occurred in activity}
+        latest_item, latest_at = activity[0]
+        location = ", ".join(
+            str(latest_item.get(key))
+            for key in ("city", "region", "country")
+            if latest_item.get(key) not in (None, "", "unknown")
+        )
+        subscriber_breakdown.append(
+            {
+                "subscriber": subscriber_id[:12],
+                "page_views": len(activity),
+                "sessions": len(session_ids),
+                "active_days": len(active_days),
+                "last_visit": latest_at.astimezone(EASTERN).strftime("%b %-d, %Y at %-I:%M %p ET"),
+                "last_visit_timestamp": latest_at.timestamp(),
+                "pages": dict(page_counts.most_common(8)),
+                "platform": str(latest_item.get("platform", "unknown")),
+                "device": str(latest_item.get("device", "unknown")),
+                "location": location or "unknown",
+            }
+        )
+    subscriber_breakdown.sort(key=lambda entry: entry["last_visit_timestamp"], reverse=True)
+    for entry in subscriber_breakdown:
+        entry.pop("last_visit_timestamp")
+
     return {
         "page_views": len(events),
         "active_subscribers": len(subscribers),
@@ -93,6 +127,7 @@ def summarize(items: list[dict], days: int) -> dict:
         "devices": count("device"),
         "platforms": count("platform"),
         "locations": dict(locations.most_common(15)),
+        "subscriber_breakdown": subscriber_breakdown,
     }
 
 
@@ -115,6 +150,45 @@ def _text_section(title: str, values: dict) -> str:
     if not values:
         lines.append("  No activity yet")
     return "\n".join(lines)
+
+
+def _subscriber_html(subscribers: list[dict]) -> str:
+    if not subscribers:
+        return "<h2>Subscriber-by-subscriber activity</h2><p>No subscriber activity yet.</p>"
+    blocks = []
+    for subscriber in subscribers:
+        details = (
+            f"{subscriber['page_views']} views · {subscriber['sessions']} sessions · "
+            f"{subscriber['active_days']} active days<br>"
+            f"Last visit: {html.escape(subscriber['last_visit'])}<br>"
+            f"Device: {html.escape(subscriber['platform'])} / {html.escape(subscriber['device'])}<br>"
+            f"Approximate location: {html.escape(subscriber['location'])}"
+        )
+        blocks.append(
+            '<div style="margin:0 0 18px;padding:12px;border:1px solid #ddd">'
+            f"<h3 style=\"margin:0 0 6px\">Anonymous subscriber {html.escape(subscriber['subscriber'])}</h3>"
+            f"<p style=\"margin:0 0 8px\">{details}</p>"
+            '<table style="border-collapse:collapse;width:100%;max-width:640px">'
+            + _rows(subscriber["pages"])
+            + "</table></div>"
+        )
+    return "<h2>Subscriber-by-subscriber activity</h2>" + "".join(blocks)
+
+
+def _subscriber_text(subscribers: list[dict]) -> str:
+    if not subscribers:
+        return "Subscriber-by-subscriber activity\n  No subscriber activity yet"
+    blocks = ["Subscriber-by-subscriber activity"]
+    for subscriber in subscribers:
+        blocks.append(
+            f"Anonymous subscriber {subscriber['subscriber']}\n"
+            f"  Views: {subscriber['page_views']} | Sessions: {subscriber['sessions']} | Active days: {subscriber['active_days']}\n"
+            f"  Last visit: {subscriber['last_visit']}\n"
+            f"  Device: {subscriber['platform']} / {subscriber['device']}\n"
+            f"  Approximate location: {subscriber['location']}\n"
+            + "\n".join(f"  {path}: {views} views" for path, views in subscriber["pages"].items())
+        )
+    return "\n\n".join(blocks)
 
 
 def handler(_event, _context):
@@ -143,11 +217,14 @@ def handler(_event, _context):
         '<div style="font-family:Georgia,serif;color:#171717;line-height:1.45">'
         f"<h1>The Daily Sports Page</h1><p>Subscriber activity for the rolling {REPORT_DAYS}-day period ending {date_label}.</p>"
         + "".join(_section(title, values) for title, values in sections)
+        + _subscriber_html(report["subscriber_breakdown"])
         + '<p style="color:#666;font-size:12px">Subscriber identifiers are pseudonymous. Locations are approximate.</p></div>'
     )
     text_body = (
         f"THE DAILY SPORTS PAGE\nSubscriber activity for the rolling {REPORT_DAYS}-day period ending {date_label}.\n\n"
         + "\n\n".join(_text_section(title, values) for title, values in sections)
+        + "\n\n"
+        + _subscriber_text(report["subscriber_breakdown"])
         + "\n\nSubscriber identifiers are pseudonymous. Locations are approximate.\n"
     )
     SES.send_email(

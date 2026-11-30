@@ -63,3 +63,6 @@ def test_daily_digest_is_scheduled_in_eastern_time() -> None:
     assert 'REPORT_DAYS     = "30"' in terraform
     assert "SES.send_email" in digest
     assert "Approximate locations" in digest
+    assert "Subscriber-by-subscriber activity" in digest
+    assert 'page_counts.most_common(8)' in digest
+    assert 'subscriber_id[:12]' in digest
