@@ -52,3 +52,14 @@ def test_analytics_assets_and_privacy_disclosure_exist() -> None:
     assert "timingSafeEqual" in lambda_source
     assert 'pagePath.startsWith("/subscriber/")' in lambda_source
     assert "Raw network addresses are not stored" in assembler
+
+
+def test_daily_digest_is_scheduled_in_eastern_time() -> None:
+    terraform = (ROOT / "terraform/analytics.tf").read_text()
+    digest = (ROOT / "terraform/functions/analytics_digest.py").read_text()
+
+    assert 'schedule_expression          = "cron(0 8 * * ? *)"' in terraform
+    assert 'schedule_expression_timezone = "America/New_York"' in terraform
+    assert 'REPORT_DAYS     = "30"' in terraform
+    assert "SES.send_email" in digest
+    assert "Approximate locations" in digest
