@@ -128,6 +128,7 @@ CRYPTOGRAMS = (
 )
 
 JOKE_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "jokes.json"
+CHESS_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "chess.json"
 
 def _seed(day: date, namespace: str) -> int:
     digest = hashlib.sha256(f"tdsp:{namespace}:{day.isoformat()}".encode()).digest()
@@ -135,24 +136,28 @@ def _seed(day: date, namespace: str) -> int:
 
 
 def _chess(day: date) -> dict[str, Any]:
-    selected = dict(CHESS_PUZZLES[_seed(day, "chess") % len(CHESS_PUZZLES)])
+    library = json.loads(CHESS_LIBRARY.read_text(encoding="utf-8"))["puzzles"]
+    selected = dict(library[_seed(day, "chess") % len(library)])
     board = chess.Board(selected["fen"])
-    mating_moves = []
-    for move in board.legal_moves:
-        san = board.san(move)
-        candidate = board.copy()
-        candidate.push(move)
-        if candidate.is_checkmate():
-            mating_moves.append(san)
-    if len(mating_moves) != 1:
-        raise ValueError("Daily chess puzzle must have exactly one mating move")
-    selected["solution"] = mating_moves[0]
+    variation = []
+    for uci in selected["moves"].split():
+        move = chess.Move.from_uci(uci)
+        if move not in board.legal_moves:
+            raise ValueError(f"Invalid move {uci} in chess puzzle {selected['id']}")
+        variation.append(board.san(move))
+        board.push(move)
+    selected["solution"] = variation[0]
+    selected["explanation"] = "Best line: " + " ".join(variation)
+    selected["prompt"] = f"{'White' if chess.Board(selected['fen']).turn else 'Black'} to move. Find the best continuation."
+    selected["hint"] = f"Puzzle theme: {', '.join(selected['themes'][:3]) or 'tactics'}"
+    board = chess.Board(selected["fen"])
     selected["board_svg"] = chess.svg.board(
         board,
         coordinates=False,
         size=None,
         colors={"square light": "#eee5cf", "square dark": "#8f775c"},
     )
+    selected["solution_line"] = variation
     return selected
 
 

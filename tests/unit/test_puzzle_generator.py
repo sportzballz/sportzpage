@@ -27,18 +27,19 @@ def test_original_joke_library_covers_a_full_year_without_duplicates() -> None:
     assert len(identities) == 365
 
 
-def test_chess_puzzle_has_exactly_one_checkmate() -> None:
+def test_daily_chess_puzzle_uses_valid_library_variation() -> None:
     puzzle = puzzle_page(date(2026, 11, 30))["chess"]
     board = chess.Board(puzzle["fen"])
-    mates = []
-    for move in board.legal_moves:
-        san = board.san(move)
-        candidate = board.copy()
-        candidate.push(move)
-        if candidate.is_checkmate():
-            mates.append(san)
+    sans = []
+    for uci in puzzle["moves"].split():
+        move = chess.Move.from_uci(uci)
+        assert move in board.legal_moves
+        sans.append(board.san(move))
+        board.push(move)
 
-    assert mates == [puzzle["solution"]]
+    assert puzzle["solution"] == sans[0]
+    assert puzzle["solution_line"] == sans
+    assert "Best line:" in puzzle["explanation"]
 
 
 def test_bridge_deal_contains_every_card_once() -> None:
