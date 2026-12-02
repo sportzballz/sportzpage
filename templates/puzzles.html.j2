@@ -32,6 +32,7 @@
     <li><a href="#bridge">Bridge Hand</a></li>
     <li><a href="#cryptogram">Cryptogram</a></li>
     <li><a href="#joke">Joke of the Day</a></li>
+    <li><a href="#vintage-comic">From the Archives</a></li>
     <li><a href="#answers">Yesterday’s Answers</a></li>
   </ul><button class="print-btn" type="button" onclick="window.print()">Print</button></nav>
 
@@ -96,6 +97,15 @@
         <p class="joke-credit">— Daily Sports Page Staff</p>
       </section>
     </div>
+
+    <section id="vintage-comic" class="section puzzle-card" aria-labelledby="vintage-comic-heading" style="margin-top:1.5rem">
+      <p class="puzzle-number">From the newspaper archives</p>
+      <h2 id="vintage-comic-heading" class="section-heading">A Little Nemo Adventure</h2>
+      <figure style="margin:0 auto;max-width:815px;text-align:center">
+        <img src="/static/puzzles/little-nemo-1910.jpg" alt="A 1910 Little Nemo in Slumberland comic strip from the Library of Congress collection" loading="lazy" style="display:block;width:100%;height:auto">
+        <figcaption style="margin-top:.75rem">Winsor McCay’s dream-world classic, first published in 1905. This digitized strip’s Library of Congress record states “No known restrictions on publication.” <a href="https://www.loc.gov/pictures/item/2003675426/" rel="noreferrer">View the archive record</a>.</figcaption>
+      </figure>
+    </section>
 
     <section id="answers" class="section yesterday-answers" aria-labelledby="answers-heading">
       <h2 id="answers-heading" class="section-heading">Yesterday’s Answers — {{ page.yesterday.date.strftime('%B %-d') }}</h2>
