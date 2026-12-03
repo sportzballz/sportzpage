@@ -74,7 +74,8 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     page = puzzle_page(date(2026, 11, 30))
     html = render_puzzle_page(page, tmp_path).read_text()
 
-    assert "The Puzzle Page" in html
+    assert "FUN!" in html
+    assert "The Puzzle Page" not in html
     assert 'id="chess"' in html
     assert 'id="bridge"' in html
     assert 'class="bridge-deal"' in html

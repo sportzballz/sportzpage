@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f3e8">
-  <title>The Puzzle Page — The Daily Sports Page</title>
-  <meta name="description" content="Daily newspaper-style chess, bridge, and cryptogram puzzles.">
+  <title>FUN! — The Daily Sports Page</title>
+  <meta name="description" content="Daily newspaper-style chess, bridge, cryptograms, jokes and comics.">
   <link rel="canonical" href="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-daily-joke">
 </head>
 <body data-market="{{ page.market_slug }}">
-  <a href="#puzzle-page" class="skip-link">Skip to puzzles</a>
+  <a href="#puzzle-page" class="skip-link">Skip to FUN!</a>
   <header class="masthead" role="banner">
     <div class="masthead-inner">
-      <div class="masthead-kicker"><span>Independent Daily Coverage</span><strong>The Puzzle Page</strong><span>Subscriber Edition</span></div>
+      <div class="masthead-kicker"><span>Independent Daily Coverage</span><strong>FUN!</strong><span>Subscriber Edition</span></div>
       <h1 class="masthead-title">The Daily Sports Page</h1>
       <div class="masthead-meta">
         <span class="masthead-date">{{ page.edition_date.strftime('%A, %B %-d, %Y') }}</span>
@@ -27,7 +27,7 @@
   </header>
   {% set active_market_slug = page.market_slug %}{% include "sections/market-selector.html.j2" %}
   {% set active_sport = "puzzles" %}{% include "sections/sport-tabs.html.j2" %}
-  <nav class="section-nav" aria-label="Puzzle page sections"><ul>
+  <nav class="section-nav" aria-label="FUN! page sections"><ul>
     <li><a href="#chess">Chess Corner</a></li>
     <li><a href="#bridge">Bridge Hand</a></li>
     <li><a href="#cryptogram">Cryptogram</a></li>
@@ -39,7 +39,7 @@
   <main id="puzzle-page" class="puzzle-page">
     <header class="puzzle-page-header">
       <p class="section-label">A Daily Exercise for the Mind</p>
-      <h2>The Puzzle Page</h2>
+      <h2>FUN!</h2>
       <p>Chess, bridge and a pencil-ready cryptogram in the tradition of the morning paper.</p>
     </header>
 
