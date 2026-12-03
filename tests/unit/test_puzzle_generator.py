@@ -8,7 +8,7 @@ from pathlib import Path
 import chess
 import httpx
 
-from src.puzzles.daily_content import SIGNS, DailyPuzzleContentGenerator
+from src.puzzles.daily_content import CONTENT_VERSION, SIGNS, DailyPuzzleContentGenerator
 from src.puzzles.generator import (
     JOKE_LIBRARY,
     _bridge,
@@ -185,7 +185,7 @@ def test_same_day_old_content_is_regenerated_instead_of_recovered(tmp_path: Path
 
     content, _image = generator.generate(day, previous_edition=old_edition)
 
-    assert content["content_version"] == 2
+    assert content["content_version"] == CONTENT_VERSION
     assert client.responses == 2
     assert client.images == 1
 

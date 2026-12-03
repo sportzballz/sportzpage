@@ -87,7 +87,7 @@ REVIEW_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
-CONTENT_VERSION = 2
+CONTENT_VERSION = 3
 
 
 class DailyContentError(RuntimeError):
@@ -338,12 +338,13 @@ class DailyPuzzleContentGenerator:
 
     def _review_text(self, content: dict[str, Any]) -> dict[str, Any]:
         prompt = f"""Copy desk review: assess the joke and Sportzballz comic in this daily edition.
-Approve only if the joke has a natural, immediately understandable setup and punchline; the
-comic is one continuous three-panel story with setup, escalation, and a clear payoff; every line
-of dialogue fits the depicted scene and has clear referents; and the humor is clean and original.
-Reject forced puns, random topic changes, abstract exposition, disconnected panel gags, unclear
-references, and punchlines that do not resolve the setup. Be strict. Return concise actionable
-issues when rejecting. Review only these fields:
+Approve only if the joke has a natural, immediately understandable setup and genuinely funny
+punchline, not merely a motivational or sentimental statement; the comic is one continuous
+three-panel story with a clear comic setup, escalation, and a funny payoff; every line of dialogue
+fits the depicted scene and has clear referents; and the humor is clean and original. Reject forced
+puns, generic pep talks, random topic changes, abstract exposition, disconnected panel gags,
+unclear references, and punchlines that do not resolve the setup with a laugh. Be strict. Return
+concise actionable issues when rejecting. Review only these fields:
 {json.dumps({'joke': content['joke'], 'comic': content['comic']}, ensure_ascii=False)}
 """
         response = self._client.post(
@@ -384,11 +385,13 @@ edition date {day.isoformat()}.
 Every item must be newly written for this date and must not repeat or closely paraphrase prior
 editions. Return exactly: one short original cryptogram quote (8–18 words), one clean all-ages
 joke (setup and punchline), one distinct 1–2 sentence horoscope for each of the twelve signs,
-and a three-panel Sportzballz comic script. The joke must be understandable on first read, with
-a direct setup-to-punchline connection; avoid forced puns and wordplay that needs explaining.
-Every comic must tell one self-contained story: panel 1 establishes a concrete visible sports
-moment and question or problem; panel 2 escalates that same situation; panel 3 delivers a short,
-clear payoff resolving the original setup. Keep dialogue natural, brief, and unmistakably linked
+and a three-panel Sportzballz comic script. Make both the joke and comic actually funny: favor a
+specific, familiar sports situation, a clear comic surprise, and a punchline that makes sense on
+first read. Do not substitute a moral, pep talk, or sentimental slogan for a punchline. The joke
+must have a direct setup-to-punchline connection; avoid forced puns or wordplay needing explanation.
+Every comic must tell one self-contained comedic story: panel 1 establishes a concrete visible
+sports moment and comic problem; panel 2 escalates that same situation; panel 3 delivers a short,
+funny payoff resolving the original setup. Keep dialogue natural, brief, and unmistakably linked
 to each scene. Avoid abstract exposition, unexplained terms, generic slogans, random topic shifts,
 and disconnected panel gags. Each panel needs a concise visual scene and dialogue; use recurring
 characters Pop (a kindly older baseball fan with glasses and a cap) and Jo (his granddaughter),

@@ -19,7 +19,7 @@ import chess.svg
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from src.markets import DEFAULT_MARKET, MARKETS
-from src.puzzles.daily_content import SIGNS, DailyPuzzleContentGenerator
+from src.puzzles.daily_content import CONTENT_VERSION, SIGNS, DailyPuzzleContentGenerator
 from src.rendering.edition_meta import daypart_edition, format_eastern_time, volume_number
 
 EASTERN = ZoneInfo("America/New_York")
@@ -279,7 +279,7 @@ def _offline_daily_content(day: date) -> dict[str, Any]:
     stamp = day.isoformat()
     return {
         "edition_date": stamp,
-        "content_version": 2,
+        "content_version": CONTENT_VERSION,
         "cryptogram": {"quote": f"A fresh test sports puzzle prepared for edition {stamp}"},
         "joke": {
             "setup": f"Why did the test scoreboard stay up on {stamp}?",
@@ -333,7 +333,7 @@ def puzzle_page(
             yesterday = None
     return {
         "edition_date": day,
-        "content_version": daily_content.get("content_version", 2),
+        "content_version": daily_content.get("content_version", CONTENT_VERSION),
         "generated_at": datetime.now(EASTERN),
         "market_slug": DEFAULT_MARKET.slug,
         "market_label": DEFAULT_MARKET.label,
