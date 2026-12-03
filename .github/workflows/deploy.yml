@@ -286,6 +286,10 @@ jobs:
             --exclude "subscriber/archive/puzzles/*" \
             --cache-control "public,max-age=60,must-revalidate"
           ARCHIVE_PREFIX="subscriber/archive/puzzles/${PUBLICATION_DATE}"
+          CONTENT_VERSION="$(jq -r '.content_version // 1' build/puzzles/edition.json)"
+          if [[ "$CONTENT_VERSION" != "1" ]]; then
+            ARCHIVE_PREFIX="${ARCHIVE_PREFIX}/revision-${CONTENT_VERSION}"
+          fi
           ARCHIVE_IMAGE="${ARCHIVE_PREFIX}/sportzballz-${PUBLICATION_DATE}.png"
           jq --arg image "/${ARCHIVE_IMAGE}" \
             '.comic.image = $image' \

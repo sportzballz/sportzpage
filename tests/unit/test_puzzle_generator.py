@@ -115,9 +115,12 @@ class _FakeOpenAIClient:
         if url.endswith("/responses"):
             self.responses += 1
             body = kwargs["json"]
-            match = re.search(r"edition date (\d{4}-\d{2}-\d{2})", body["input"])
-            assert match
-            content = _offline_daily_content(date.fromisoformat(match.group(1)))
+            if "Copy desk review:" in body["input"]:
+                content = {"approved": True, "issues": []}
+            else:
+                match = re.search(r"edition date (\d{4}-\d{2}-\d{2})", body["input"])
+                assert match
+                content = _offline_daily_content(date.fromisoformat(match.group(1)))
             response_body = {
                 "output": [{"content": [{"type": "output_text", "text": json.dumps(content)}]}]
             }
@@ -150,7 +153,7 @@ def test_daily_content_is_unique_cached_and_includes_new_comic_art(tmp_path: Pat
     assert first["astrology"] != following["astrology"]
     assert first["comic"] != following["comic"]
     assert first_image.read_bytes() != following_image.read_bytes()
-    assert client.responses == 2
+    assert client.responses == 4
     assert client.images == 2
 
 
@@ -171,6 +174,39 @@ def test_same_day_retry_recovers_exact_published_content_without_ai_calls(tmp_pa
     assert image.read_bytes() == b"published-comic"
     assert client.responses == 0
     assert client.images == 0
+
+
+def test_same_day_old_content_is_regenerated_instead_of_recovered(tmp_path: Path) -> None:
+    day = date(2026, 12, 3)
+    old_edition = puzzle_page(day, _offline_daily_content(day))
+    old_edition.pop("content_version")
+    client = _FakeOpenAIClient()
+    generator = DailyPuzzleContentGenerator(cache_dir=tmp_path, api_key="test", client=client)
+
+    content, _image = generator.generate(day, previous_edition=old_edition)
+
+    assert content["content_version"] == 2
+    assert client.responses == 2
+    assert client.images == 1
+
+
+def test_history_keeps_replaced_same_day_text_and_image_hashes(tmp_path: Path) -> None:
+    generator = DailyPuzzleContentGenerator(cache_dir=tmp_path, api_key="test")
+    day = date(2026, 12, 3)
+    first = _offline_daily_content(day)
+    generator._record(day, first, b"old-art")
+    second = _offline_daily_content(day)
+    second["joke"] = {"setup": "new setup", "punchline": "new punchline"}
+    generator._record(day, second, b"new-art")
+
+    record = generator._load_history()["records"][0]
+    assert set(record["text_signatures"]) == set(
+        generator._text_signatures(first) + generator._text_signatures(second)
+    )
+    assert set(record["image_sha256s"]) == {
+        hashlib.sha256(b"old-art").hexdigest(),
+        hashlib.sha256(b"new-art").hexdigest(),
+    }
 
 
 def test_durable_history_merges_signatures_and_bridge_deals(tmp_path: Path) -> None:

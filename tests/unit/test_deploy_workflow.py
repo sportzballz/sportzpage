@@ -85,6 +85,7 @@ def test_deploy_preserves_and_archives_immutable_daily_puzzle_assets() -> None:
 
     assert workflow.count('--exclude "subscriber/archive/puzzles/*"') == 2
     assert 'ARCHIVE_PREFIX="subscriber/archive/puzzles/${PUBLICATION_DATE}"' in workflow
+    assert 'ARCHIVE_PREFIX="${ARCHIVE_PREFIX}/revision-${CONTENT_VERSION}"' in workflow
     assert "Refusing to replace immutable puzzle archive object" in workflow
     assert '"public,max-age=31536000,immutable"' in workflow
     assert 'subscriber/archive/puzzles/history.json' in workflow

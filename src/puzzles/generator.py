@@ -279,6 +279,7 @@ def _offline_daily_content(day: date) -> dict[str, Any]:
     stamp = day.isoformat()
     return {
         "edition_date": stamp,
+        "content_version": 2,
         "cryptogram": {"quote": f"A fresh test sports puzzle prepared for edition {stamp}"},
         "joke": {
             "setup": f"Why did the test scoreboard stay up on {stamp}?",
@@ -332,6 +333,7 @@ def puzzle_page(
             yesterday = None
     return {
         "edition_date": day,
+        "content_version": daily_content.get("content_version", 2),
         "generated_at": datetime.now(EASTERN),
         "market_slug": DEFAULT_MARKET.slug,
         "market_label": DEFAULT_MARKET.label,

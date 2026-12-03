@@ -77,6 +77,18 @@ TEXT_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
+REVIEW_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "approved": {"type": "boolean"},
+        "issues": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+    },
+    "required": ["approved", "issues"],
+    "additionalProperties": False,
+}
+
+CONTENT_VERSION = 2
+
 
 class DailyContentError(RuntimeError):
     """A fresh, complete Puzzle page could not be generated for its edition date."""
@@ -151,6 +163,11 @@ class DailyPuzzleContentGenerator:
             for key in ("bridge_sha256", "image_sha256"):
                 if old_record.get(key):
                     new_record[key] = old_record[key]
+            new_record["image_sha256s"] = sorted(
+                set(new_record.get("image_sha256s", []))
+                | set(old_record.get("image_sha256s", []))
+                | ({old_record["image_sha256"]} if old_record.get("image_sha256") else set())
+            )
             if new_record != old_record:
                 records[edition_date.isoformat()] = new_record
                 changed = True
@@ -182,7 +199,7 @@ class DailyPuzzleContentGenerator:
         content_path = self._content_path(day)
         image_path = self._image_path(day)
         cached = self.load_cached(day)
-        if cached is not None:
+        if cached is not None and cached.get("content_version") == CONTENT_VERSION:
             self._validate_content(cached)
             if not image_path.is_file():
                 image = self._generate_unique_image(day, cached)
@@ -194,7 +211,11 @@ class DailyPuzzleContentGenerator:
         # cache was unavailable, rebuild the local cache from that exact edition.
         # This keeps the day stable instead of charging for/regenerating new copy.
         published_date = str((previous_edition or {}).get("edition_date", ""))[:10]
-        if previous_edition and published_date == day.isoformat():
+        if (
+            previous_edition
+            and published_date == day.isoformat()
+            and previous_edition.get("content_version") == CONTENT_VERSION
+        ):
             published = self._content_from_edition(previous_edition)
             if published is not None:
                 self._validate_content(published)
@@ -239,6 +260,15 @@ class DailyPuzzleContentGenerator:
                 for key in ("bridge_sha256", "image_sha256"):
                     if existing_record.get(key):
                         previous_record[key] = existing_record[key]
+                previous_record["image_sha256s"] = sorted(
+                    set(previous_record.get("image_sha256s", []))
+                    | set(existing_record.get("image_sha256s", []))
+                    | (
+                        {existing_record["image_sha256"]}
+                        if existing_record.get("image_sha256")
+                        else set()
+                    )
+                )
                 history["records"] = [
                     record
                     for record in history.get("records", [])
@@ -248,6 +278,7 @@ class DailyPuzzleContentGenerator:
 
         content = self._generate_unique_text(day, history)
         content["edition_date"] = day.isoformat()
+        content["content_version"] = CONTENT_VERSION
         image = self._generate_unique_image(day, content, history=history)
         self._atomic_write(image_path, image)
         self._atomic_json(content_path, content)
@@ -261,6 +292,7 @@ class DailyPuzzleContentGenerator:
             comic = edition["comic"]
             content = {
                 "edition_date": str(edition["edition_date"])[:10],
+                "content_version": edition.get("content_version"),
                 "cryptogram": {"quote": str(cryptogram["answer"])},
                 "joke": {
                     "setup": str(edition["joke"]["setup"]),
@@ -286,15 +318,60 @@ class DailyPuzzleContentGenerator:
             self._validate_content(content)
             candidates = self._text_signatures(content)
             collision = next((value for value in candidates if value in signatures), None)
-            if collision is None and len(set(candidates)) == len(candidates):
+            if collision is not None or len(set(candidates)) != len(candidates):
+                last_collision = "This draft repeated prior content: " + self._collision_text(
+                    content, collision
+                )
+                previous_drafts = previous_drafts[-5:]
+                continue
+            review = self._review_text(content)
+            if review["approved"]:
                 return content
-            last_collision = "The prior draft repeated this exact content: " + self._collision_text(
-                content, collision
+            last_collision = "Copy desk rejected this draft. Fix these issues: " + "; ".join(
+                review["issues"]
             )
             previous_drafts = previous_drafts[-5:]
         raise DailyContentError(
-            f"Could not create non-repeating daily puzzle content for {day} after 3 attempts"
+            f"Could not create coherent, non-repeating daily puzzle content for {day} "
+            "after 3 attempts"
         )
+
+    def _review_text(self, content: dict[str, Any]) -> dict[str, Any]:
+        prompt = f"""Copy desk review: assess the joke and Sportzballz comic in this daily edition.
+Approve only if the joke has a natural, immediately understandable setup and punchline; the
+comic is one continuous three-panel story with setup, escalation, and a clear payoff; every line
+of dialogue fits the depicted scene and has clear referents; and the humor is clean and original.
+Reject forced puns, random topic changes, abstract exposition, disconnected panel gags, unclear
+references, and punchlines that do not resolve the setup. Be strict. Return concise actionable
+issues when rejecting. Review only these fields:
+{json.dumps({'joke': content['joke'], 'comic': content['comic']}, ensure_ascii=False)}
+"""
+        response = self._client.post(
+            "https://api.openai.com/v1/responses",
+            headers={"Authorization": f"Bearer {self._api_key}"},
+            json={
+                "model": self._text_model,
+                "input": prompt,
+                "text": {
+                    "format": {
+                        "type": "json_schema",
+                        "name": "tdsp_copy_desk_review",
+                        "strict": True,
+                        "schema": REVIEW_SCHEMA,
+                    }
+                },
+            },
+        )
+        response.raise_for_status()
+        payload = response.json()
+        for item in payload.get("output", []):
+            for result in item.get("content", []):
+                if result.get("type") == "output_text" and result.get("text"):
+                    try:
+                        return json.loads(str(result["text"]))
+                    except json.JSONDecodeError as exc:
+                        raise DailyContentError("Copy desk returned invalid review JSON") from exc
+        raise DailyContentError("Copy desk response did not contain a review")
 
     def _request_text(
         self, day: date, previous_drafts: list[str], collision_note: str
@@ -307,9 +384,15 @@ edition date {day.isoformat()}.
 Every item must be newly written for this date and must not repeat or closely paraphrase prior
 editions. Return exactly: one short original cryptogram quote (8–18 words), one clean all-ages
 joke (setup and punchline), one distinct 1–2 sentence horoscope for each of the twelve signs,
-and a three-panel Sportzballz comic script. Each comic panel needs a concise visual scene and
-dialogue; use the recurring characters Pop (a kindly older baseball fan with glasses and a cap)
-and Jo (his curious granddaughter), with a light newspaper-and-sports sensibility. Do not use
+and a three-panel Sportzballz comic script. The joke must be understandable on first read, with
+a direct setup-to-punchline connection; avoid forced puns and wordplay that needs explaining.
+Every comic must tell one self-contained story: panel 1 establishes a concrete visible sports
+moment and question or problem; panel 2 escalates that same situation; panel 3 delivers a short,
+clear payoff resolving the original setup. Keep dialogue natural, brief, and unmistakably linked
+to each scene. Avoid abstract exposition, unexplained terms, generic slogans, random topic shifts,
+and disconnected panel gags. Each panel needs a concise visual scene and dialogue; use recurring
+characters Pop (a kindly older baseball fan with glasses and a cap) and Jo (his granddaughter),
+with a light newspaper-and-sports sensibility. Do not use
 real team logos, famous characters, named cartoonists, or imitations of existing comic strips.
 Keep all writing original; no quotations or sourced jokes.
 
@@ -360,9 +443,10 @@ Avoid these recent daily items:
     ) -> bytes:
         history = history if history is not None else self._load_history()
         previous_images = {
-            str(record.get("image_sha256"))
+            image_hash
             for record in history.get("records", [])
-            if record.get("image_sha256")
+            for image_hash in ([record.get("image_sha256")] + record.get("image_sha256s", []))
+            if image_hash
         }
         prompt = self._image_prompt(content)
         for _attempt in range(1, 4):
@@ -444,18 +528,40 @@ Keep the characters recognizable and consistent; do not copy the composition of 
                 for key in ("image_sha256", "bridge_sha256"):
                     if source.get(key):
                         target[key] = source[key]
+                target["image_sha256s"] = sorted(
+                    set(target.get("image_sha256s", []))
+                    | set(source.get("image_sha256s", []))
+                )
         return {"records": [records[key] for key in sorted(records)]}
 
     def _record(self, day: date, content: dict[str, Any], image: bytes) -> None:
         history = self._load_history()
+        old = next(
+            (
+                record
+                for record in history.get("records", [])
+                if record.get("date") == day.isoformat()
+            ),
+            {},
+        )
+        image_hash = hashlib.sha256(image).hexdigest()
+        image_hashes = set(old.get("image_sha256s", []))
+        if old.get("image_sha256"):
+            image_hashes.add(old["image_sha256"])
+        image_hashes.add(image_hash)
         records = [
-            record for record in history.get("records", []) if record.get("date") != day.isoformat()
+            record
+            for record in history.get("records", [])
+            if record.get("date") != day.isoformat()
         ]
         records.append(
             {
                 "date": day.isoformat(),
-                "text_signatures": self._text_signatures(content),
-                "image_sha256": hashlib.sha256(image).hexdigest(),
+                "text_signatures": sorted(
+                    set(self._text_signatures(content)) | set(old.get("text_signatures", []))
+                ),
+                "image_sha256": image_hash,
+                "image_sha256s": sorted(image_hashes),
             }
         )
         self._atomic_json(self._history_path(), {"records": records})
