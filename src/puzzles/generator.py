@@ -378,6 +378,7 @@ class PuzzleEditionGenerator:
     edition_date: date
     cache_dir: Path = Path("build/ai-cache/puzzle-daily")
     previous_edition_path: Path | None = None
+    history_seed_dir: Path | None = None
 
     def generate(self, output_dir: Path) -> Path:
         previous_edition = None
@@ -390,6 +391,16 @@ class PuzzleEditionGenerator:
                 previous_edition = None
         content_generator = DailyPuzzleContentGenerator(cache_dir=self.cache_dir)
         try:
+            historical_editions = []
+            if self.history_seed_dir and self.history_seed_dir.exists():
+                for edition_path in sorted(self.history_seed_dir.glob("**/puzzles/edition.json")):
+                    try:
+                        historical_editions.append(
+                            json.loads(edition_path.read_text(encoding="utf-8"))
+                        )
+                    except json.JSONDecodeError:
+                        continue
+            content_generator.seed_history(self.edition_date, historical_editions)
             used_bridge_deals = content_generator.used_bridge_deals(
                 self.edition_date, previous_edition
             )
@@ -416,11 +427,13 @@ def main() -> None:
     parser.add_argument("--build-dir", type=Path, default=Path("build/puzzles"))
     parser.add_argument("--previous-edition-json", type=Path)
     parser.add_argument("--cache-dir", type=Path, default=Path("build/ai-cache/puzzle-daily"))
+    parser.add_argument("--history-seed-dir", type=Path)
     args = parser.parse_args()
     path = PuzzleEditionGenerator(
         args.date,
         cache_dir=args.cache_dir,
         previous_edition_path=args.previous_edition_json,
+        history_seed_dir=args.history_seed_dir,
     ).generate(args.build_dir)
     print(f"Puzzle edition rendered to {path}")
 

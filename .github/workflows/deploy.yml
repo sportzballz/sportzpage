@@ -201,6 +201,10 @@ jobs:
             exit 1
           fi
           rm -f "$HISTORY_ERROR"
+          aws s3 sync "s3://${SITE_BUCKET}/archive" build/puzzle-history-seed \
+            --exclude "*" \
+            --include "*/puzzles/edition.json" \
+            --only-show-errors
 
       - name: Install generator
         run: python -m pip install .
@@ -229,7 +233,8 @@ jobs:
           python -m src.puzzles.generator \
             --date "$PUBLICATION_DATE" \
             --build-dir build/puzzles \
-            --previous-edition-json /tmp/current-puzzles-edition.json
+            --previous-edition-json /tmp/current-puzzles-edition.json \
+            --history-seed-dir build/puzzle-history-seed
           if [[ "$INCLUDE_MLB" == "true" ]]; then
             python scripts/generate_market_editions.py --previous-baseball-dir /tmp
           else

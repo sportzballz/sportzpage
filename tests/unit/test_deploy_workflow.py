@@ -93,5 +93,7 @@ def test_deploy_preserves_and_archives_immutable_daily_puzzle_assets() -> None:
     assert 'CURRENT_EDITION_KEY="subscriber/current/puzzles/edition.json"' in workflow
     assert "/tmp/current-puzzles-edition.json --only-show-errors" in workflow
     assert "jq -S 'del(.generated_at)'" in workflow
+    assert 's3://${SITE_BUCKET}/archive" build/puzzle-history-seed' in workflow
+    assert "--history-seed-dir build/puzzle-history-seed" in workflow
     assert "build/puzzles/edition.json" in workflow
     assert '"build/puzzles/sportzballz-${PUBLICATION_DATE}.png"' in workflow

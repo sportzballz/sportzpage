@@ -214,6 +214,20 @@ def test_durable_history_merges_signatures_and_bridge_deals(tmp_path: Path) -> N
     assert record["bridge_sha256"] == generator._bridge_hash(bridge["hands"])
 
 
+def test_archived_editions_seed_daily_text_and_bridge_uniqueness(tmp_path: Path) -> None:
+    generator = DailyPuzzleContentGenerator(cache_dir=tmp_path, api_key="test")
+    prior_day = date(2026, 12, 2)
+    prior_edition = puzzle_page(prior_day, _offline_daily_content(prior_day))
+
+    generator.seed_history(date(2026, 12, 3), [prior_edition])
+
+    record = generator._load_history()["records"][0]
+    assert record["date"] == prior_day.isoformat()
+    assert record["text_signatures"]
+    assert record["bridge_sha256"] == generator._bridge_hash(prior_edition["bridge"]["hands"])
+    assert generator.used_bridge_deals(date(2026, 12, 3)) == {record["bridge_sha256"]}
+
+
 def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     day = date(2026, 11, 30)
     page = puzzle_page(day, _offline_daily_content(day))

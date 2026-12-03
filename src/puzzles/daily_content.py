@@ -131,6 +131,33 @@ class DailyPuzzleContentGenerator:
                 used.add(self._bridge_hash(hands))
         return used
 
+    def seed_history(self, day: date, editions: list[dict[str, Any]]) -> None:
+        history = self._load_history()
+        records = {record["date"]: record for record in history.get("records", [])}
+        changed = False
+        for edition in editions:
+            try:
+                edition_date = date.fromisoformat(str(edition["edition_date"])[:10])
+            except (KeyError, ValueError):
+                continue
+            if edition_date >= day:
+                continue
+            new_record = self._record_for_previous(edition_date, edition)
+            old_record = records.get(edition_date.isoformat(), {})
+            new_record["text_signatures"] = sorted(
+                set(new_record.get("text_signatures", []))
+                | set(old_record.get("text_signatures", []))
+            )
+            for key in ("bridge_sha256", "image_sha256"):
+                if old_record.get(key):
+                    new_record[key] = old_record[key]
+            if new_record != old_record:
+                records[edition_date.isoformat()] = new_record
+                changed = True
+        if changed:
+            history["records"] = [records[key] for key in sorted(records)]
+            self._atomic_json(self._history_path(), history)
+
     def record_bridge_deal(self, day: date, hands: dict[str, Any]) -> None:
         history = self._load_history()
         records = history.setdefault("records", [])
