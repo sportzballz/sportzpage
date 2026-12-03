@@ -82,7 +82,8 @@ jobs:
       SITE_BUCKET: thedailysportspage-com-716418748259
       CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.DAILY_SPORTS_PAGE_CLOUDFRONT_ID }}
       AI_PROVIDER: openai
-      AI_MODEL: gpt-5-mini
+      AI_MODEL: gpt-6.1-terra
+      PUZZLE_IMAGE_MODEL: gpt-image-2.6-sunburst
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
       INCLUDE_MLB: ${{ needs.publication-check.outputs.include_mlb }}

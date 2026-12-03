@@ -35,6 +35,17 @@ def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
     assert first["chess"]["id"] != following["chess"]["id"]
 
 
+def test_daily_content_defaults_to_terra_and_sunburst(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.delenv("AI_MODEL", raising=False)
+    monkeypatch.delenv("PUZZLE_IMAGE_MODEL", raising=False)
+    generator = DailyPuzzleContentGenerator(cache_dir=tmp_path, api_key="unused")
+    try:
+        assert generator._text_model == "gpt-6.1-terra"
+        assert generator._image_model == "gpt-image-2.6-sunburst"
+    finally:
+        generator.close()
+
+
 def test_original_joke_library_covers_a_full_year_without_duplicates() -> None:
     jokes = json.loads(JOKE_LIBRARY.read_text(encoding="utf-8"))["jokes"]
     identities = {(joke["setup"].lower(), joke["punchline"].lower()) for joke in jokes}

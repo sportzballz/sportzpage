@@ -17,7 +17,7 @@ class MLBApiConfig(BaseModel):
 
 class AIConfig(BaseModel):
     provider: str = "none"  # openai | anthropic | none
-    model: str = "gpt-4o"
+    model: str = "gpt-6.1-terra"
     timeout_seconds: float = 30.0
     max_retries: int = 2
 

@@ -121,8 +121,10 @@ class DailyPuzzleContentGenerator:
             os.getenv("PUZZLE_CONTENT_CACHE", "build/ai-cache/puzzle-daily")
         )
         self._api_key = api_key or os.getenv("OPENAI_API_KEY")
-        self._text_model = text_model or os.getenv("AI_MODEL", "gpt-5-mini")
-        self._image_model = image_model or os.getenv("PUZZLE_IMAGE_MODEL", "gpt-image-2.6-flare")
+        self._text_model = text_model or os.getenv("AI_MODEL", "gpt-6.1-terra")
+        self._image_model = image_model or os.getenv(
+            "PUZZLE_IMAGE_MODEL", "gpt-image-2.6-sunburst"
+        )
         self._client = client or httpx.Client(timeout=240.0)
         self._owns_client = client is None
 

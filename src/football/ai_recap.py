@@ -31,7 +31,7 @@ class FootballLeadStoryService:
         cache_dir: Path | None = None,
         timeout: float = 45.0,
     ) -> None:
-        self._model = model or os.getenv("AI_MODEL") or "gpt-5-mini"
+        self._model = model or os.getenv("AI_MODEL") or "gpt-6.1-terra"
         self._api_key = api_key or os.getenv("OPENAI_API_KEY")
         self._cache_dir = cache_dir or Path(os.getenv("AI_CACHE_DIR", "build/ai-cache"))
         self._timeout = timeout

@@ -93,7 +93,7 @@ class NewsStoryRewriteService:
             "additionalProperties": False,
         }
         payload = {
-            "model": self._model or "gpt-5-mini",
+            "model": self._model or "gpt-6.1-terra",
             "input": prompt,
             "text": {
                 "format": {
