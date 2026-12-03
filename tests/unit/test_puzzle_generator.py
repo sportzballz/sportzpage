@@ -282,6 +282,8 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     assert 'id="joke"' in html
     assert "Joke of the Day" in html
     assert 'id="astrology"' in html
+    assert 'href="#astrology">Fortune Cookie</a>' in html
+    assert '<h2 id="astrology-heading" class="section-heading">Fortune Cookie</h2>' in html
     assert "Pisces" in html
     assert "A new original strip every day" in html
     assert "Panel one" in html

@@ -32,7 +32,7 @@
     <li><a href="#bridge">Bridge Hand</a></li>
     <li><a href="#cryptogram">Cryptogram</a></li>
     <li><a href="#joke">Joke of the Day</a></li>
-    <li><a href="#astrology">Astrology</a></li>
+    <li><a href="#astrology">Fortune Cookie</a></li>
     <li><a href="#daily-comic">Daily Comic</a></li>
     {% if page.yesterday %}<li><a href="#answers">Yesterday’s Answers</a></li>{% endif %}
   </ul><button class="print-btn" type="button" onclick="window.print()">Print</button></nav>
@@ -101,8 +101,8 @@
 
     <section id="astrology" class="section puzzle-card astrology-card" aria-labelledby="astrology-heading">
       <p class="puzzle-number">For entertainment only</p>
-      <h2 id="astrology-heading" class="section-heading">Astrology</h2>
-      <p class="astrology-intro">A fresh lighthearted outlook for every sign, written for today.</p>
+      <h2 id="astrology-heading" class="section-heading">Fortune Cookie</h2>
+      <p class="astrology-intro">A fresh fortune for every sign, written for today.</p>
       <div class="astrology-grid">
         {% for sign, outlook in page.astrology.items() %}
         <article class="astrology-sign"><h3>{{ sign }}</h3><p>{{ outlook }}</p></article>
