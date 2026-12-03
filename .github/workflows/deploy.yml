@@ -98,13 +98,15 @@ jobs:
         id: edition
         run: |
           echo "date=$(TZ=America/New_York date -d 'yesterday' +%F)" >> "$GITHUB_OUTPUT"
-          echo "publication_date=$(TZ=America/New_York date +%F)" >> "$GITHUB_OUTPUT"
+          PUBLICATION_DATE="$(TZ=America/New_York date +%F)"
+          echo "publication_date=$PUBLICATION_DATE" >> "$GITHUB_OUTPUT"
+          echo "PUBLICATION_DATE=$PUBLICATION_DATE" >> "$GITHUB_ENV"
 
       - name: Restore daily LLM enrichment
         uses: actions/cache@v4
         with:
           path: build/ai-cache
-          key: sportzpage-lead-${{ steps.edition.outputs.date }}
+          key: sportzpage-lead-${{ steps.edition.outputs.date }}-${{ github.run_id }}
           restore-keys: |
             sportzpage-lead-
 
@@ -128,6 +130,9 @@ jobs:
           curl -fsS \
             https://thedailysportspage.com/subscriber/current/mens-hoops/edition.json \
             -o /tmp/current-mens-hoops-edition.json || true
+          curl -fsS \
+            https://thedailysportspage.com/subscriber/current/puzzles/edition.json \
+            -o /tmp/current-puzzles-edition.json || true
           python scripts/seed_lead_cache.py \
             /tmp/current-edition.json \
             --game-date "${{ steps.edition.outputs.date }}" \
@@ -161,6 +166,28 @@ jobs:
               --mens-hoops-edition "/tmp/${market}-mens-hoops-edition.json"
           done
 
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::716418748259:role/thedailysportspage-github-deploy
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Restore durable puzzle uniqueness history
+        run: |
+          mkdir -p build/ai-cache/puzzle-daily
+          HISTORY_KEY="subscriber/archive/puzzles/history.json"
+          HISTORY_CACHE="build/ai-cache/puzzle-daily/history-archive.json"
+          HISTORY_ERROR="$(mktemp)"
+          if aws s3api head-object --bucket "$SITE_BUCKET" --key "$HISTORY_KEY" \
+            >/dev/null 2>"$HISTORY_ERROR"; then
+            aws s3 cp "s3://${SITE_BUCKET}/${HISTORY_KEY}" "$HISTORY_CACHE" --only-show-errors
+          elif grep -q "(404)" "$HISTORY_ERROR"; then
+            echo "No durable puzzle history exists yet; starting from the Actions cache."
+          else
+            cat "$HISTORY_ERROR" >&2
+            exit 1
+          fi
+          rm -f "$HISTORY_ERROR"
+
       - name: Install generator
         run: python -m pip install .
 
@@ -185,7 +212,10 @@ jobs:
           python -m src.nhl.generator --date "$PUBLICATION_DATE" --build-dir build/nhl-markets
           python -m src.nba.generator --date "$PUBLICATION_DATE" --build-dir build/nba-markets
           python -m src.mens_hoops.generator --date "$PUBLICATION_DATE" --build-dir build/mens-hoops-markets
-          python -m src.puzzles.generator --date "$PUBLICATION_DATE" --build-dir build/puzzles
+          python -m src.puzzles.generator \
+            --date "$PUBLICATION_DATE" \
+            --build-dir build/puzzles \
+            --previous-edition-json /tmp/current-puzzles-edition.json
           if [[ "$INCLUDE_MLB" == "true" ]]; then
             python scripts/generate_market_editions.py --previous-baseball-dir /tmp
           else
@@ -227,13 +257,63 @@ jobs:
             --delete \
             --exclude "*.html" \
             --exclude "*.json" \
+            --exclude "subscriber/archive/puzzles/*" \
             --cache-control "public,max-age=3600"
           aws s3 sync dist "s3://${SITE_BUCKET}" \
             --delete \
             --exclude "*" \
             --include "*.html" \
             --include "*.json" \
+            --exclude "subscriber/archive/puzzles/*" \
             --cache-control "public,max-age=60,must-revalidate"
+          ARCHIVE_PREFIX="subscriber/archive/puzzles/${PUBLICATION_DATE}"
+          ARCHIVE_IMAGE="${ARCHIVE_PREFIX}/sportzballz-${PUBLICATION_DATE}.png"
+          jq --arg image "/${ARCHIVE_IMAGE}" \
+            '.comic.image = $image' \
+            build/puzzles/edition.json > /tmp/puzzle-history-edition.json
+
+          archive_immutable_object() {
+            local source_file="$1"
+            local key="$2"
+            local content_type="$3"
+            local existing_file
+            local head_error
+            existing_file="$(mktemp)"
+            head_error="$(mktemp)"
+            if aws s3api head-object --bucket "$SITE_BUCKET" --key "$key" \
+              >/dev/null 2>"$head_error"; then
+              aws s3 cp "s3://${SITE_BUCKET}/${key}" "$existing_file" --only-show-errors
+              if ! cmp -s "$source_file" "$existing_file"; then
+                echo "Refusing to replace immutable puzzle archive object: ${key}" >&2
+                return 1
+              fi
+            elif grep -q "(404)" "$head_error"; then
+              aws s3 cp "$source_file" "s3://${SITE_BUCKET}/${key}" \
+                --content-type "$content_type" \
+                --cache-control "public,max-age=31536000,immutable" \
+                --only-show-errors
+            else
+              cat "$head_error" >&2
+              return 1
+            fi
+            rm -f "$existing_file"
+            rm -f "$head_error"
+          }
+
+          archive_immutable_object \
+            /tmp/puzzle-history-edition.json \
+            "${ARCHIVE_PREFIX}/edition.json" \
+            "application/json"
+          archive_immutable_object \
+            "build/puzzles/sportzballz-${PUBLICATION_DATE}.png" \
+            "$ARCHIVE_IMAGE" \
+            "image/png"
+          aws s3 cp \
+            build/ai-cache/puzzle-daily/history.json \
+            "s3://${SITE_BUCKET}/subscriber/archive/puzzles/history.json" \
+            --content-type "application/json" \
+            --cache-control "no-cache,max-age=0,must-revalidate" \
+            --only-show-errors
           aws cloudfront create-invalidation \
             --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
             --paths "/*"

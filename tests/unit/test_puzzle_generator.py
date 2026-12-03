@@ -1,22 +1,37 @@
+import base64
+import hashlib
 import json
-from datetime import date
+import re
+from datetime import date, timedelta
 from pathlib import Path
 
 import chess
+import httpx
 
-from src.puzzles.generator import JOKE_LIBRARY, puzzle_page, render_puzzle_page
+from src.puzzles.daily_content import SIGNS, DailyPuzzleContentGenerator
+from src.puzzles.generator import (
+    JOKE_LIBRARY,
+    _bridge,
+    _offline_daily_content,
+    puzzle_page,
+    render_puzzle_page,
+)
 
 
 def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
-    first = puzzle_page(date(2026, 11, 30))
-    repeated = puzzle_page(date(2026, 11, 30))
-    following = puzzle_page(date(2026, 12, 1))
+    first = puzzle_page(date(2026, 11, 30), _offline_daily_content(date(2026, 11, 30)))
+    repeated = puzzle_page(date(2026, 11, 30), _offline_daily_content(date(2026, 11, 30)))
+    following = puzzle_page(date(2026, 12, 1), _offline_daily_content(date(2026, 12, 1)))
 
     assert first["cryptogram"] == repeated["cryptogram"]
     assert first["bridge"] == repeated["bridge"]
     assert first["cryptogram"]["encoded"] != first["cryptogram"]["answer"]
     assert first["cryptogram"] != following["cryptogram"]
     assert first["joke"] == repeated["joke"]
+    assert first["joke"] != following["joke"]
+    assert first["astrology"] != following["astrology"]
+    assert first["comic"]["panels"] != following["comic"]["panels"]
+    assert first["chess"]["id"] != following["chess"]["id"]
 
 
 def test_original_joke_library_covers_a_full_year_without_duplicates() -> None:
@@ -28,7 +43,8 @@ def test_original_joke_library_covers_a_full_year_without_duplicates() -> None:
 
 
 def test_daily_chess_puzzle_uses_valid_library_variation() -> None:
-    puzzle = puzzle_page(date(2026, 11, 30))["chess"]
+    day = date(2026, 11, 30)
+    puzzle = puzzle_page(day, _offline_daily_content(day))["chess"]
     board = chess.Board(puzzle["fen"])
     sans = []
     for uci in puzzle["moves"].split():
@@ -42,19 +58,22 @@ def test_daily_chess_puzzle_uses_valid_library_variation() -> None:
     assert "Best line:" in puzzle["explanation"]
 
 
-def test_daily_comic_changes_by_day_and_includes_sportzballz() -> None:
-    first = puzzle_page(date(2026, 12, 3))["comic"]
-    following = puzzle_page(date(2026, 12, 4))["comic"]
+def test_daily_comic_is_original_and_uses_fresh_script_each_day() -> None:
+    first_day = date(2026, 12, 3)
+    following_day = date(2026, 12, 4)
+    first = puzzle_page(first_day, _offline_daily_content(first_day))["comic"]
+    following = puzzle_page(following_day, _offline_daily_content(following_day))["comic"]
 
     assert first["title"] == "Sportzballz"
     assert first["original"] is True
-    assert first["image"] == "/static/puzzles/comics/sportzballz-2026-12-03.png"
-    assert first != following
-    assert following["source"].startswith("https://www.loc.gov/")
+    assert first["image"] == "/subscriber/current/puzzles/sportzballz-2026-12-03.png"
+    assert first["panels"] != following["panels"]
+    assert "source" not in first
 
 
 def test_bridge_deal_contains_every_card_once() -> None:
-    bridge = puzzle_page(date(2026, 11, 30))["bridge"]
+    day = date(2026, 11, 30)
+    bridge = puzzle_page(day, _offline_daily_content(day))["bridge"]
     cards = []
     for hand in bridge["hands"].values():
         hand_cards = [
@@ -68,10 +87,136 @@ def test_bridge_deal_contains_every_card_once() -> None:
 
     assert len(cards) == 52
     assert len(set(cards)) == 52
+    next_day = day + timedelta(days=1)
+    next_bridge = puzzle_page(next_day, _offline_daily_content(next_day))["bridge"]
+    assert bridge["hands"] != next_bridge["hands"]
+
+    fingerprint = hashlib.sha256(
+        json.dumps(bridge["hands"], sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    replacement = _bridge(day, previously_used={fingerprint})
+    assert replacement["hands"] != bridge["hands"]
+
+
+def test_astrology_has_a_fresh_entry_for_every_sign() -> None:
+    day = date(2026, 12, 3)
+    page = puzzle_page(day, _offline_daily_content(day))
+
+    assert set(page["astrology"]) == set(SIGNS)
+    assert all(page["astrology"].values())
+
+
+class _FakeOpenAIClient:
+    def __init__(self) -> None:
+        self.responses = 0
+        self.images = 0
+
+    def post(self, url: str, **kwargs: object) -> httpx.Response:
+        if url.endswith("/responses"):
+            self.responses += 1
+            body = kwargs["json"]
+            match = re.search(r"edition date (\d{4}-\d{2}-\d{2})", body["input"])
+            assert match
+            content = _offline_daily_content(date.fromisoformat(match.group(1)))
+            response_body = {
+                "output": [{"content": [{"type": "output_text", "text": json.dumps(content)}]}]
+            }
+        else:
+            self.images += 1
+            prompt = kwargs["json"]["prompt"]
+            match = re.search(r"dated (\d{4}-\d{2}-\d{2})", prompt)
+            assert match
+            response_body = {
+                "data": [{"b64_json": base64.b64encode(match.group(1).encode()).decode()}]
+            }
+        return httpx.Response(200, json=response_body, request=httpx.Request("POST", url))
+
+    def get(self, url: str, **kwargs: object) -> httpx.Response:
+        return httpx.Response(200, content=b"published-comic", request=httpx.Request("GET", url))
+
+
+def test_daily_content_is_unique_cached_and_includes_new_comic_art(tmp_path: Path) -> None:
+    client = _FakeOpenAIClient()
+    generator = DailyPuzzleContentGenerator(cache_dir=tmp_path, api_key="test", client=client)
+    first_day = date(2026, 12, 3)
+    first, first_image = generator.generate(first_day)
+    repeated, repeated_image = generator.generate(first_day)
+    following, following_image = generator.generate(date(2026, 12, 4))
+
+    assert first == repeated
+    assert first_image.read_bytes() == repeated_image.read_bytes()
+    assert first["joke"] != following["joke"]
+    assert first["cryptogram"] != following["cryptogram"]
+    assert first["astrology"] != following["astrology"]
+    assert first["comic"] != following["comic"]
+    assert first_image.read_bytes() != following_image.read_bytes()
+    assert client.responses == 2
+    assert client.images == 2
+
+
+def test_same_day_retry_recovers_exact_published_content_without_ai_calls(tmp_path: Path) -> None:
+    day = date(2026, 12, 3)
+    prior_content = _offline_daily_content(day)
+    edition = puzzle_page(day, prior_content)
+    client = _FakeOpenAIClient()
+    generator = DailyPuzzleContentGenerator(cache_dir=tmp_path, api_key="test", client=client)
+
+    content, image = generator.generate(day, previous_edition=edition)
+
+    assert content["joke"] == edition["joke"]
+    assert content["cryptogram"]["quote"] == edition["cryptogram"]["answer"]
+    assert content["astrology"] == {
+        sign.casefold(): edition["astrology"][sign] for sign in SIGNS
+    }
+    assert image.read_bytes() == b"published-comic"
+    assert client.responses == 0
+    assert client.images == 0
+
+
+def test_durable_history_merges_signatures_and_bridge_deals(tmp_path: Path) -> None:
+    generator = DailyPuzzleContentGenerator(cache_dir=tmp_path, api_key="test")
+    bridge = puzzle_page(date(2026, 12, 3), _offline_daily_content(date(2026, 12, 3)))["bridge"]
+    generator._history_path().write_text(
+        json.dumps(
+            {
+                "records": [
+                    {
+                        "date": "2026-12-02",
+                        "text_signatures": ["local-signature"],
+                        "image_sha256": "local-image",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    generator._archive_history_path().write_text(
+        json.dumps(
+            {
+                "records": [
+                    {
+                        "date": "2026-12-02",
+                        "text_signatures": ["archived-signature"],
+                        "bridge_sha256": generator._bridge_hash(bridge["hands"]),
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    history = generator._load_history()
+
+    assert len(history["records"]) == 1
+    record = history["records"][0]
+    assert record["text_signatures"] == ["archived-signature", "local-signature"]
+    assert record["image_sha256"] == "local-image"
+    assert record["bridge_sha256"] == generator._bridge_hash(bridge["hands"])
 
 
 def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
-    page = puzzle_page(date(2026, 11, 30))
+    day = date(2026, 11, 30)
+    page = puzzle_page(day, _offline_daily_content(day))
     html = render_puzzle_page(page, tmp_path).read_text()
 
     assert "FUN!" in html
@@ -84,8 +229,12 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     assert 'id="cryptogram"' in html
     assert 'id="joke"' in html
     assert "Joke of the Day" in html
+    assert 'id="astrology"' in html
+    assert "Pisces" in html
+    assert "A new original strip every day" in html
+    assert "Panel one" in html
     assert "Daily Sports Page Staff" in html
-    assert "Yesterday’s Answers" in html
+    assert "Yesterday’s Answers" not in html
     assert '<svg xmlns="http://www.w3.org/2000/svg"' in html
     assert "chess-square" not in html
     assert 'class="crypto-word"' in html

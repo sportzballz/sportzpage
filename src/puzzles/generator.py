@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import os
 import random
+import shutil
 import string
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -17,6 +19,7 @@ import chess.svg
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from src.markets import DEFAULT_MARKET, MARKETS
+from src.puzzles.daily_content import SIGNS, DailyPuzzleContentGenerator
 from src.rendering.edition_meta import daypart_edition, format_eastern_time, volume_number
 
 EASTERN = ZoneInfo("America/New_York")
@@ -36,8 +39,7 @@ CHESS_PUZZLES = (
         "prompt": "White to move and mate in one.",
         "hint": "Look for the capture beside the king.",
         "explanation": (
-            "The long diagonal makes the queen's capture on g7 untouchable "
-            "and seals every escape."
+            "The long diagonal makes the queen's capture on g7 untouchable and seals every escape."
         ),
     },
     {
@@ -45,8 +47,7 @@ CHESS_PUZZLES = (
         "prompt": "White to move and mate in one.",
         "hint": "The bishop and queen are already working together.",
         "explanation": (
-            "Qxg7 is protected by the bishop and leaves the black king "
-            "without a legal reply."
+            "Qxg7 is protected by the bishop and leaves the black king without a legal reply."
         ),
     },
 )
@@ -72,8 +73,7 @@ BRIDGE_PUZZLES = (
         "question": "What is your opening bid?",
         "answer": "1♠",
         "explanation": (
-            "With an opening hand and a five-card major, begin by naming "
-            "the spade suit."
+            "With an opening hand and a five-card major, begin by naming the spade suit."
         ),
     },
     {
@@ -131,6 +131,7 @@ JOKE_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "jokes
 CHESS_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "chess.json"
 COMIC_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "comics.json"
 
+
 def _seed(day: date, namespace: str) -> int:
     digest = hashlib.sha256(f"tdsp:{namespace}:{day.isoformat()}".encode()).digest()
     return int.from_bytes(digest[:8], "big")
@@ -138,7 +139,9 @@ def _seed(day: date, namespace: str) -> int:
 
 def _chess(day: date) -> dict[str, Any]:
     library = json.loads(CHESS_LIBRARY.read_text(encoding="utf-8"))["puzzles"]
-    selected = dict(library[_seed(day, "chess") % len(library)])
+    # Walk the full 7,420-record library in date order; positions do not repeat for 20 years.
+    anchor = date(2026, 12, 3).toordinal()
+    selected = dict(library[(day.toordinal() - anchor) % len(library)])
     board = chess.Board(selected["fen"])
     variation = []
     for uci in selected["moves"].split():
@@ -149,7 +152,10 @@ def _chess(day: date) -> dict[str, Any]:
         board.push(move)
     selected["solution"] = variation[0]
     selected["explanation"] = "Best line: " + " ".join(variation)
-    selected["prompt"] = f"{'White' if chess.Board(selected['fen']).turn else 'Black'} to move. Find the best continuation."
+    selected["prompt"] = (
+        f"{'White' if chess.Board(selected['fen']).turn else 'Black'} to move. "
+        "Find the best continuation."
+    )
     selected["hint"] = f"Puzzle theme: {', '.join(selected['themes'][:3]) or 'tactics'}"
     board = chess.Board(selected["fen"])
     selected["board_svg"] = chess.svg.board(
@@ -162,23 +168,12 @@ def _chess(day: date) -> dict[str, Any]:
     return selected
 
 
-def _bridge(day: date) -> dict[str, Any]:
-    selected = dict(BRIDGE_PUZZLES[_seed(day, "bridge") % len(BRIDGE_PUZZLES)])
+def _bridge(day: date, previously_used: set[str] | None = None) -> dict[str, Any]:
     suit_names = ("spades", "hearts", "diamonds", "clubs")
     ranks = ("A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2")
-    south_cards = {
-        (suit, rank)
-        for suit in suit_names
-        for rank in selected["hand"][suit].split()
-    }
-    remaining = [
-        (suit, rank)
-        for suit in suit_names
-        for rank in ranks
-        if (suit, rank) not in south_cards
-    ]
-    rng = random.Random(_seed(day, "bridge-deal"))  # noqa: S311 - reproducible daily deal
-    rng.shuffle(remaining)
+    deck = [(suit, rank) for suit in suit_names for rank in ranks]
+    point_values = {"A": 4, "K": 3, "Q": 2, "J": 1}
+    used = previously_used or set()
 
     def format_hand(cards: list[tuple[str, str]]) -> dict[str, str]:
         return {
@@ -186,18 +181,81 @@ def _bridge(day: date) -> dict[str, Any]:
             for suit in suit_names
         }
 
-    selected["hands"] = {
-        "south": selected["hand"],
-        "north": format_hand(remaining[0:13]),
-        "east": format_hand(remaining[13:26]),
-        "west": format_hand(remaining[26:39]),
+    hands: dict[str, dict[str, str]] | None = None
+    hcp = 0
+    for attempt in range(1000):
+        shuffled = list(deck)
+        rng = random.Random(_seed(day, f"bridge-deal-{attempt}"))  # noqa: S311
+        rng.shuffle(shuffled)
+        candidate = shuffled[:13]
+        candidate_hcp = sum(point_values.get(rank, 0) for _, rank in candidate)
+        if 13 <= candidate_hcp <= 21:
+            remaining = shuffled[13:]
+            candidate_hands = {
+                "south": format_hand(candidate),
+                "north": format_hand(remaining[0:13]),
+                "east": format_hand(remaining[13:26]),
+                "west": format_hand(remaining[26:39]),
+            }
+            fingerprint = hashlib.sha256(
+                json.dumps(candidate_hands, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest()
+            if fingerprint not in used:
+                hands, hcp = candidate_hands, candidate_hcp
+                break
+    if hands is None:
+        raise ValueError(f"Could not construct a playable South bridge hand for {day}")
+    lengths = [len(hands["south"][suit].split()) for suit in suit_names]
+    balanced = sorted(lengths, reverse=True) in ([4, 3, 3, 3], [4, 4, 3, 2], [5, 3, 3, 2])
+    if hcp >= 22:
+        answer = "2♣"
+        explanation = f"South has {hcp} high-card points, a strong opening that begins with 2♣."
+    elif 20 <= hcp <= 21 and balanced:
+        answer = "2NT"
+        explanation = (
+            f"South has {hcp} high-card points and a balanced shape, fitting a 20–21 2NT opening."
+        )
+    elif 15 <= hcp <= 17 and balanced:
+        answer = "1NT"
+        explanation = (
+            f"South has {hcp} high-card points and a balanced shape, fitting a 15–17 1NT opening."
+        )
+    elif hcp >= 13:
+        suit_order = sorted(
+            suit_names,
+            key=lambda suit: (len(hands["south"][suit].split()), suit in ("spades", "hearts")),
+            reverse=True,
+        )
+        suit_symbols = {"spades": "♠", "hearts": "♥", "diamonds": "♦", "clubs": "♣"}
+        suit = suit_order[0]
+        answer = "1" + suit_symbols[suit]
+        explanation = (
+            f"South has {hcp} high-card points. Open the longest suit, "
+            f"{suit_symbols[suit]}, at the one level."
+        )
+    else:
+        answer = "Pass"
+        explanation = f"South has {hcp} high-card points, below the usual opening threshold."
+    vulnerability_rng = random.Random(  # noqa: S311 - reproducible daily choice
+        _seed(day, "bridge-vulnerability")
+    )
+    vulnerability = vulnerability_rng.choice(
+        ("Neither side", "North–South", "East–West", "Both sides")
+    )
+    return {
+        "dealer": "South",
+        "vulnerability": vulnerability,
+        "auction_rows": (("—", "—", "—", "?"),),
+        "hands": hands,
+        "question": "What should South open in a standard 5-card-major system?",
+        "answer": answer,
+        "explanation": explanation,
+        "opening_lead": "No lead yet — this is an opening-bid problem.",
+        "high_card_points": hcp,
     }
-    selected["opening_lead"] = "Not yet determined — this is a bidding problem."
-    return selected
 
 
-def _cryptogram(day: date) -> dict[str, Any]:
-    quote, attribution = CRYPTOGRAMS[_seed(day, "cryptogram") % len(CRYPTOGRAMS)]
+def _cryptogram(day: date, quote: str) -> dict[str, Any]:
     rng = random.Random(_seed(day, "cipher"))  # noqa: S311 - reproducible puzzle, not security
     plain = list(string.ascii_uppercase)
     cipher = plain[:]
@@ -210,24 +268,68 @@ def _cryptogram(day: date) -> dict[str, Any]:
     return {
         "encoded": encoded,
         "answer": quote.upper(),
-        "attribution": attribution,
+        "attribution": "Daily Sports Page Staff",
         "hint_letter": next(char for char in quote.upper() if char.isalpha()),
         "hint_value": mapping[next(char for char in quote.upper() if char.isalpha())],
     }
 
 
-def _joke(day: date) -> dict[str, str]:
-    jokes = json.loads(JOKE_LIBRARY.read_text(encoding="utf-8"))["jokes"]
-    selected = jokes[_seed(day, "joke") % len(jokes)]
-    return {"setup": selected["setup"], "punchline": selected["punchline"]}
+def _offline_daily_content(day: date) -> dict[str, Any]:
+    """Provide deterministic, date-unique fixture content for tests without network calls."""
+    stamp = day.isoformat()
+    return {
+        "edition_date": stamp,
+        "cryptogram": {"quote": f"A fresh test sports puzzle prepared for edition {stamp}"},
+        "joke": {
+            "setup": f"Why did the test scoreboard stay up on {stamp}?",
+            "punchline": f"It was waiting for edition {stamp} to finish.",
+        },
+        "astrology": {
+            sign.casefold(): (
+                f"For {stamp}, {sign} gets a fresh playful outlook and a small reason to smile."
+            )
+            for sign in SIGNS
+        },
+        "comic": {
+            "panels": [
+                {
+                    "scene": f"Pop and Jo share a new sports-page moment for {stamp}.",
+                    "dialogue": f"Panel one, {stamp}.",
+                },
+                {
+                    "scene": f"The game-day conversation changes on {stamp}.",
+                    "dialogue": f"Panel two, {stamp}.",
+                },
+                {
+                    "scene": f"Pop smiles at the latest score on {stamp}.",
+                    "dialogue": f"Panel three, {stamp}.",
+                },
+            ]
+        },
+    }
 
 
-def _comic(day: date) -> dict[str, str]:
-    comics = json.loads(COMIC_LIBRARY.read_text(encoding="utf-8"))["comics"]
-    return dict(comics[day.toordinal() % len(comics)])
-
-
-def puzzle_page(day: date) -> dict[str, Any]:
+def puzzle_page(
+    day: date,
+    daily_content: dict[str, Any],
+    previous_edition: dict[str, Any] | None = None,
+    *,
+    used_bridge_deals: set[str] | None = None,
+) -> dict[str, Any]:
+    cryptogram = _cryptogram(day, str(daily_content["cryptogram"]["quote"]))
+    yesterday = None
+    if previous_edition:
+        try:
+            previous_date = date.fromisoformat(str(previous_edition["edition_date"])[:10])
+            if previous_date < day:
+                yesterday = {
+                    "date": previous_date,
+                    "chess": previous_edition["chess"]["solution"],
+                    "bridge": previous_edition["bridge"]["answer"],
+                    "cryptogram": previous_edition["cryptogram"]["answer"].title(),
+                }
+        except (KeyError, TypeError, ValueError):
+            yesterday = None
     return {
         "edition_date": day,
         "generated_at": datetime.now(EASTERN),
@@ -235,16 +337,18 @@ def puzzle_page(day: date) -> dict[str, Any]:
         "market_label": DEFAULT_MARKET.label,
         "canonical_path": "/subscriber/current/puzzles/",
         "chess": _chess(day),
-        "bridge": _bridge(day),
-        "cryptogram": _cryptogram(day),
-        "joke": _joke(day),
-        "comic": _comic(day),
-        "yesterday": {
-            "date": day - timedelta(days=1),
-            "chess": _chess(day - timedelta(days=1))["solution"],
-            "bridge": _bridge(day - timedelta(days=1))["answer"],
-            "cryptogram": _cryptogram(day - timedelta(days=1))["answer"].title(),
+        "bridge": _bridge(day, previously_used=used_bridge_deals),
+        "cryptogram": cryptogram,
+        "joke": daily_content["joke"],
+        "astrology": {sign: daily_content["astrology"][sign.casefold()] for sign in SIGNS},
+        "comic": {
+            "title": "Sportzballz",
+            "date": day.strftime("%B %-d, %Y"),
+            "image": f"/subscriber/current/puzzles/sportzballz-{day.isoformat()}.png",
+            "original": True,
+            "panels": daily_content["comic"]["panels"],
         },
+        "yesterday": yesterday,
     }
 
 
@@ -272,17 +376,52 @@ def render_puzzle_page(data: dict[str, Any], output_dir: Path) -> Path:
 @dataclass
 class PuzzleEditionGenerator:
     edition_date: date
+    cache_dir: Path = Path("build/ai-cache/puzzle-daily")
+    previous_edition_path: Path | None = None
 
     def generate(self, output_dir: Path) -> Path:
-        return render_puzzle_page(puzzle_page(self.edition_date), output_dir)
+        previous_edition = None
+        if self.previous_edition_path and self.previous_edition_path.exists():
+            try:
+                previous_edition = json.loads(
+                    self.previous_edition_path.read_text(encoding="utf-8")
+                )
+            except json.JSONDecodeError:
+                previous_edition = None
+        content_generator = DailyPuzzleContentGenerator(cache_dir=self.cache_dir)
+        try:
+            used_bridge_deals = content_generator.used_bridge_deals(
+                self.edition_date, previous_edition
+            )
+            daily_content, image_path = content_generator.generate(
+                self.edition_date, previous_edition=previous_edition
+            )
+            page = puzzle_page(
+                self.edition_date,
+                copy.deepcopy(daily_content),
+                previous_edition,
+                used_bridge_deals=used_bridge_deals,
+            )
+            content_generator.record_bridge_deal(self.edition_date, page["bridge"]["hands"])
+        finally:
+            content_generator.close()
+        output_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(image_path, output_dir / image_path.name)
+        return render_puzzle_page(page, output_dir)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", type=date.fromisoformat, default=date.today())
     parser.add_argument("--build-dir", type=Path, default=Path("build/puzzles"))
+    parser.add_argument("--previous-edition-json", type=Path)
+    parser.add_argument("--cache-dir", type=Path, default=Path("build/ai-cache/puzzle-daily"))
     args = parser.parse_args()
-    path = PuzzleEditionGenerator(args.date).generate(args.build_dir)
+    path = PuzzleEditionGenerator(
+        args.date,
+        cache_dir=args.cache_dir,
+        previous_edition_path=args.previous_edition_json,
+    ).generate(args.build_dir)
     print(f"Puzzle edition rendered to {path}")
 
 

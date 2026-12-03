@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261130-daily-joke">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261203-fun-daily-content">
 </head>
 <body data-market="{{ page.market_slug }}">
   <a href="#puzzle-page" class="skip-link">Skip to FUN!</a>
@@ -32,15 +32,16 @@
     <li><a href="#bridge">Bridge Hand</a></li>
     <li><a href="#cryptogram">Cryptogram</a></li>
     <li><a href="#joke">Joke of the Day</a></li>
+    <li><a href="#astrology">Astrology</a></li>
     <li><a href="#daily-comic">Daily Comic</a></li>
-    <li><a href="#answers">Yesterday’s Answers</a></li>
+    {% if page.yesterday %}<li><a href="#answers">Yesterday’s Answers</a></li>{% endif %}
   </ul><button class="print-btn" type="button" onclick="window.print()">Print</button></nav>
 
   <main id="puzzle-page" class="puzzle-page">
     <header class="puzzle-page-header">
-      <p class="section-label">A Daily Exercise for the Mind</p>
+      <p class="section-label">Today’s page of diversions</p>
       <h2>FUN!</h2>
-      <p>Chess, bridge and a pencil-ready cryptogram in the tradition of the morning paper.</p>
+      <p>Fresh daily brain-teasers, laughs, horoscopes and comics in the tradition of the morning paper.</p>
     </header>
 
     <div class="puzzle-grid">
@@ -98,21 +99,37 @@
       </section>
     </div>
 
-    <section id="daily-comic" class="section puzzle-card" aria-labelledby="daily-comic-heading" style="margin-top:1.5rem">
-      <p class="puzzle-number">{{ "An original TDSP comic" if page.comic.original else "From the newspaper archives" }}</p>
-      <h2 id="daily-comic-heading" class="section-heading">{{ page.comic.title }}</h2>
-      <figure style="margin:0 auto;max-width:815px;text-align:center">
-        <img src="{{ page.comic.image }}" alt="{{ page.comic.title }} comic strip dated {{ page.comic.date }}" loading="lazy" style="display:block;width:100%;height:auto">
-        <figcaption style="margin-top:.75rem">{{ page.comic.caption }} <span>({{ page.comic.date }})</span>{% if page.comic.source %} <a href="{{ page.comic.source }}" rel="noreferrer">View the archive record</a>.{% endif %}</figcaption>
-      </figure>
+    <section id="astrology" class="section puzzle-card astrology-card" aria-labelledby="astrology-heading">
+      <p class="puzzle-number">For entertainment only</p>
+      <h2 id="astrology-heading" class="section-heading">Astrology</h2>
+      <p class="astrology-intro">A fresh lighthearted outlook for every sign, written for today.</p>
+      <div class="astrology-grid">
+        {% for sign, outlook in page.astrology.items() %}
+        <article class="astrology-sign"><h3>{{ sign }}</h3><p>{{ outlook }}</p></article>
+        {% endfor %}
+      </div>
     </section>
 
+    <section id="daily-comic" class="section puzzle-card" aria-labelledby="daily-comic-heading" style="margin-top:1.5rem">
+      <p class="puzzle-number">A new original strip every day</p>
+      <h2 id="daily-comic-heading" class="section-heading">{{ page.comic.title }}</h2>
+      <figure style="margin:0 auto;max-width:960px;text-align:center">
+        <img src="{{ page.comic.image }}" alt="{{ page.comic.title }} comic strip dated {{ page.comic.date }}" loading="lazy" style="display:block;width:100%;height:auto">
+        <figcaption class="comic-date">{{ page.comic.date }}</figcaption>
+      </figure>
+      <ol class="comic-dialogue" aria-label="Sportzballz panel dialogue">
+        {% for panel in page.comic.panels %}<li><span>Panel {{ loop.index }}</span><p>{{ panel.dialogue }}</p></li>{% endfor %}
+      </ol>
+    </section>
+
+    {% if page.yesterday %}
     <section id="answers" class="section yesterday-answers" aria-labelledby="answers-heading">
       <h2 id="answers-heading" class="section-heading">Yesterday’s Answers — {{ page.yesterday.date.strftime('%B %-d') }}</h2>
       <div><p><strong>Chess:</strong> {{ page.yesterday.chess }}</p><p><strong>Bridge:</strong> {{ page.yesterday.bridge }}</p><p><strong>Cryptogram:</strong> {{ page.yesterday.cryptogram }}</p></div>
     </section>
+    {% endif %}
   </main>
-  <footer class="site-footer"><p>The Daily Sports Page — Puzzle Edition — {{ page.edition_date }}</p></footer>
+  <footer class="site-footer"><p>The Daily Sports Page — FUN! Edition — {{ page.edition_date }}</p></footer>
   <script src="/static/js/puzzles.js?v=20261130-puzzle-svg"></script>
   {% include "sections/web-analytics.html.j2" %}
 </body>

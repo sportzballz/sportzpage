@@ -862,6 +862,69 @@ body {
   font: italic 600 clamp(1rem, 2vw, 1.25rem)/1.35 var(--font-serif);
 }
 
+.astrology-card {
+  margin-top: 0.8rem;
+  padding: 0.85rem;
+}
+
+.astrology-intro {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.astrology-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.astrology-sign {
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--color-border-light);
+  background: #fff;
+}
+
+.astrology-sign h3 {
+  margin-bottom: 0.2rem;
+  font: 700 0.78rem/1.2 var(--font-sans);
+}
+
+.astrology-sign p { font-size: 0.76rem; }
+
+.comic-date {
+  margin-top: 0.35rem;
+  color: var(--color-text-muted);
+  font: 0.68rem/1.2 var(--font-sans);
+}
+
+.comic-dialogue {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comic-dialogue li {
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--color-border-light);
+  background: #fff;
+}
+
+.comic-dialogue li span {
+  color: var(--color-text-muted);
+  font: 700 0.6rem/1 var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.comic-dialogue li p { margin-top: 0.25rem; font-size: 0.84rem; }
+
 .joke-credit {
   margin: 0.65rem 0 0;
   color: var(--color-text-muted);
@@ -884,11 +947,14 @@ body {
 @media screen and (max-width: 899px) {
   .puzzle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cryptogram-puzzle { grid-column: 1 / -1; }
+  .astrology-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media screen and (max-width: 599px) {
   .puzzle-grid { grid-template-columns: 1fr; }
   .cryptogram-puzzle { grid-column: auto; }
+  .astrology-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .comic-dialogue { grid-template-columns: 1fr; }
   .yesterday-answers > div { grid-template-columns: 1fr; gap: 0; }
 }
 

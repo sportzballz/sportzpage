@@ -1,0 +1,614 @@
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import re
+from datetime import date
+from pathlib import Path
+from typing import Any
+from urllib.parse import urljoin
+
+import httpx
+
+SIGNS = (
+    "Aries",
+    "Taurus",
+    "Gemini",
+    "Cancer",
+    "Leo",
+    "Virgo",
+    "Libra",
+    "Scorpio",
+    "Sagittarius",
+    "Capricorn",
+    "Aquarius",
+    "Pisces",
+)
+
+TEXT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "cryptogram": {
+            "type": "object",
+            "properties": {"quote": {"type": "string"}},
+            "required": ["quote"],
+            "additionalProperties": False,
+        },
+        "joke": {
+            "type": "object",
+            "properties": {
+                "setup": {"type": "string"},
+                "punchline": {"type": "string"},
+            },
+            "required": ["setup", "punchline"],
+            "additionalProperties": False,
+        },
+        "astrology": {
+            "type": "object",
+            "properties": {sign.casefold(): {"type": "string"} for sign in SIGNS},
+            "required": [sign.casefold() for sign in SIGNS],
+            "additionalProperties": False,
+        },
+        "comic": {
+            "type": "object",
+            "properties": {
+                "panels": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "scene": {"type": "string"},
+                            "dialogue": {"type": "string"},
+                        },
+                        "required": ["scene", "dialogue"],
+                        "additionalProperties": False,
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                }
+            },
+            "required": ["panels"],
+            "additionalProperties": False,
+        },
+    },
+    "required": ["cryptogram", "joke", "astrology", "comic"],
+    "additionalProperties": False,
+}
+
+
+class DailyContentError(RuntimeError):
+    """A fresh, complete Puzzle page could not be generated for its edition date."""
+
+
+class DailyPuzzleContentGenerator:
+    """Generate, validate, and cache the original daily FUN! content and comic art."""
+
+    def __init__(
+        self,
+        *,
+        cache_dir: Path | None = None,
+        api_key: str | None = None,
+        text_model: str | None = None,
+        image_model: str | None = None,
+        client: httpx.Client | None = None,
+    ) -> None:
+        self._cache_dir = cache_dir or Path(
+            os.getenv("PUZZLE_CONTENT_CACHE", "build/ai-cache/puzzle-daily")
+        )
+        self._api_key = api_key or os.getenv("OPENAI_API_KEY")
+        self._text_model = text_model or os.getenv("AI_MODEL", "gpt-5-mini")
+        self._image_model = image_model or os.getenv("PUZZLE_IMAGE_MODEL", "gpt-image-2.6-flare")
+        self._client = client or httpx.Client(timeout=240.0)
+        self._owns_client = client is None
+
+    def close(self) -> None:
+        if self._owns_client:
+            self._client.close()
+
+    def load_cached(self, day: date) -> dict[str, Any] | None:
+        path = self._content_path(day)
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+
+    def used_bridge_deals(
+        self, day: date, previous_edition: dict[str, Any] | None = None
+    ) -> set[str]:
+        history = self._load_history()
+        used = {
+            str(record["bridge_sha256"])
+            for record in history.get("records", [])
+            if record.get("date") != day.isoformat() and record.get("bridge_sha256")
+        }
+        previous_date = str((previous_edition or {}).get("edition_date", ""))[:10]
+        if previous_edition and previous_date != day.isoformat():
+            bridge = previous_edition.get("bridge") or {}
+            hands = bridge.get("hands")
+            if hands:
+                used.add(self._bridge_hash(hands))
+        return used
+
+    def record_bridge_deal(self, day: date, hands: dict[str, Any]) -> None:
+        history = self._load_history()
+        records = history.setdefault("records", [])
+        record = next((item for item in records if item.get("date") == day.isoformat()), None)
+        if record is None:
+            record = {"date": day.isoformat()}
+            records.append(record)
+        record["bridge_sha256"] = self._bridge_hash(hands)
+        self._atomic_json(self._history_path(), history)
+
+    @staticmethod
+    def _bridge_hash(hands: dict[str, Any]) -> str:
+        normalized = json.dumps(hands, sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+    def generate(
+        self,
+        day: date,
+        *,
+        previous_edition: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any], Path]:
+        content_path = self._content_path(day)
+        image_path = self._image_path(day)
+        cached = self.load_cached(day)
+        if cached is not None:
+            self._validate_content(cached)
+            if not image_path.is_file():
+                image = self._generate_unique_image(day, cached)
+                self._atomic_write(image_path, image)
+            self._record(day, cached, image_path.read_bytes())
+            return cached, image_path
+
+        # If an hourly retry runs after today's edition went live but its Actions
+        # cache was unavailable, rebuild the local cache from that exact edition.
+        # This keeps the day stable instead of charging for/regenerating new copy.
+        published_date = str((previous_edition or {}).get("edition_date", ""))[:10]
+        if previous_edition and published_date == day.isoformat():
+            published = self._content_from_edition(previous_edition)
+            if published is not None:
+                self._validate_content(published)
+                image_url = str(previous_edition.get("comic", {}).get("image", ""))
+                if not image_url:
+                    raise DailyContentError("Today's published comic image URL is missing")
+                url = urljoin("https://thedailysportspage.com", image_url)
+                response = self._client.get(url)
+                response.raise_for_status()
+                image = response.content
+                self._atomic_write(image_path, image)
+                published["edition_date"] = day.isoformat()
+                self._atomic_json(content_path, published)
+                self._record(day, published, image)
+                return published, image_path
+
+        if not self._api_key:
+            raise DailyContentError(
+                "OPENAI_API_KEY is required; refusing to publish stale FUN! content"
+            )
+
+        history = self._load_history()
+        if previous_edition and previous_edition.get("edition_date"):
+            try:
+                previous_day = date.fromisoformat(str(previous_edition["edition_date"])[:10])
+            except ValueError:
+                previous_day = None
+            if previous_day and previous_day < day:
+                previous_record = self._record_for_previous(previous_day, previous_edition)
+                existing_record = next(
+                    (
+                        record
+                        for record in history.get("records", [])
+                        if record.get("date") == previous_day.isoformat()
+                    ),
+                    {},
+                )
+                previous_record["text_signatures"] = sorted(
+                    set(previous_record.get("text_signatures", []))
+                    | set(existing_record.get("text_signatures", []))
+                )
+                for key in ("bridge_sha256", "image_sha256"):
+                    if existing_record.get(key):
+                        previous_record[key] = existing_record[key]
+                history["records"] = [
+                    record
+                    for record in history.get("records", [])
+                    if record.get("date") != previous_day.isoformat()
+                ]
+                history["records"].append(previous_record)
+
+        content = self._generate_unique_text(day, history)
+        content["edition_date"] = day.isoformat()
+        image = self._generate_unique_image(day, content, history=history)
+        self._atomic_write(image_path, image)
+        self._atomic_json(content_path, content)
+        self._record(day, content, image)
+        return content, image_path
+
+    @staticmethod
+    def _content_from_edition(edition: dict[str, Any]) -> dict[str, Any] | None:
+        try:
+            cryptogram = edition["cryptogram"]
+            comic = edition["comic"]
+            content = {
+                "edition_date": str(edition["edition_date"])[:10],
+                "cryptogram": {"quote": str(cryptogram["answer"])},
+                "joke": {
+                    "setup": str(edition["joke"]["setup"]),
+                    "punchline": str(edition["joke"]["punchline"]),
+                },
+                "astrology": {
+                    sign.casefold(): str(edition["astrology"][sign]) for sign in SIGNS
+                },
+                "comic": {"panels": comic["panels"]},
+            }
+            if not comic.get("original"):
+                return None
+            return content
+        except (KeyError, TypeError):
+            return None
+
+    def _generate_unique_text(self, day: date, history: dict[str, Any]) -> dict[str, Any]:
+        signatures = self._historical_text_signatures(history)
+        previous_drafts = self._recent_drafts(day, history)
+        last_collision = ""
+        for _attempt in range(1, 4):
+            content = self._request_text(day, previous_drafts, last_collision)
+            self._validate_content(content)
+            candidates = self._text_signatures(content)
+            collision = next((value for value in candidates if value in signatures), None)
+            if collision is None and len(set(candidates)) == len(candidates):
+                return content
+            last_collision = "The prior draft repeated this exact content: " + self._collision_text(
+                content, collision
+            )
+            previous_drafts = previous_drafts[-5:]
+        raise DailyContentError(
+            f"Could not create non-repeating daily puzzle content for {day} after 3 attempts"
+        )
+
+    def _request_text(
+        self, day: date, previous_drafts: list[str], collision_note: str
+    ) -> dict[str, Any]:
+        if not self._api_key:
+            raise DailyContentError("OPENAI_API_KEY is required to generate daily FUN! content")
+        prior = "\n".join(f"- {item}" for item in previous_drafts) or "(none supplied)"
+        prompt = f"""Create brand-new original FUN! content for The Daily Sports Page,
+edition date {day.isoformat()}.
+Every item must be newly written for this date and must not repeat or closely paraphrase prior
+editions. Return exactly: one short original cryptogram quote (8–18 words), one clean all-ages
+joke (setup and punchline), one distinct 1–2 sentence horoscope for each of the twelve signs,
+and a three-panel Sportzballz comic script. Each comic panel needs a concise visual scene and
+dialogue; use the recurring characters Pop (a kindly older baseball fan with glasses and a cap)
+and Jo (his curious granddaughter), with a light newspaper-and-sports sensibility. Do not use
+real team logos, famous characters, named cartoonists, or imitations of existing comic strips.
+Keep all writing original; no quotations or sourced jokes.
+
+Astrology is for entertainment only: make it playful and reflective, not factual prediction or
+advice about health, money, legal matters, or major life decisions. Keep each horoscope fresh,
+specific to its sign's voice, and different from the other signs.
+
+Avoid these recent daily items:
+{prior}
+
+{collision_note}
+"""
+        response = self._client.post(
+            "https://api.openai.com/v1/responses",
+            headers={"Authorization": f"Bearer {self._api_key}"},
+            json={
+                "model": self._text_model,
+                "input": prompt,
+                "text": {
+                    "format": {
+                        "type": "json_schema",
+                        "name": "tdsp_daily_fun_content",
+                        "strict": True,
+                        "schema": TEXT_SCHEMA,
+                    }
+                },
+            },
+        )
+        response.raise_for_status()
+        payload = response.json()
+        for item in payload.get("output", []):
+            for content in item.get("content", []):
+                if content.get("type") == "output_text" and content.get("text"):
+                    try:
+                        return json.loads(str(content["text"]))
+                    except json.JSONDecodeError as exc:
+                        raise DailyContentError(
+                            "OpenAI returned invalid daily content JSON"
+                        ) from exc
+        raise DailyContentError("OpenAI response did not contain daily content")
+
+    def _generate_unique_image(
+        self,
+        day: date,
+        content: dict[str, Any],
+        *,
+        history: dict[str, Any] | None = None,
+    ) -> bytes:
+        history = history if history is not None else self._load_history()
+        previous_images = {
+            str(record.get("image_sha256"))
+            for record in history.get("records", [])
+            if record.get("image_sha256")
+        }
+        prompt = self._image_prompt(content)
+        for _attempt in range(1, 4):
+            image = self._request_image(prompt)
+            digest = hashlib.sha256(image).hexdigest()
+            if digest not in previous_images:
+                return image
+            prompt += (
+                " Create a clearly different scene layout, poses, and background from prior art."
+            )
+        raise DailyContentError(
+            f"Could not create original Sportzballz art for {day} after 3 attempts"
+        )
+
+    def _request_image(self, prompt: str) -> bytes:
+        if not self._api_key:
+            raise DailyContentError(
+                "OPENAI_API_KEY is required to generate daily Sportzballz artwork"
+            )
+        response = self._client.post(
+            "https://api.openai.com/v1/images/generations",
+            headers={"Authorization": f"Bearer {self._api_key}"},
+            json={
+                "model": self._image_model,
+                "prompt": prompt,
+                "size": "1536x1024",
+                "quality": "medium",
+                "output_format": "png",
+                "n": 1,
+            },
+        )
+        response.raise_for_status()
+        data = response.json().get("data", [])
+        if not data or not data[0].get("b64_json"):
+            raise DailyContentError("Image generation returned no comic artwork")
+        try:
+            return base64.b64decode(data[0]["b64_json"], validate=True)
+        except (ValueError, TypeError) as exc:
+            raise DailyContentError("Image generation returned invalid base64 artwork") from exc
+
+    @staticmethod
+    def _image_prompt(content: dict[str, Any]) -> str:
+        scenes = "\n".join(
+            f"Panel {index}: {panel['scene']}"
+            for index, panel in enumerate(content["comic"]["panels"], start=1)
+        )
+        return f"""Create an original, wide horizontal three-panel newspaper comic
+illustration for Sportzballz.
+This is a new installment dated {content["edition_date"]}. Draw the same fictional recurring
+characters in all panels: Pop, a kindly older baseball fan with round glasses, white mustache,
+navy cap, and red-brown sweater vest; and Jo, his curious granddaughter with a ponytail and a
+cream-and-navy shirt. Warm hand-inked newspaper cartoon, expressive faces, subtle paper grain,
+muted cream, navy, brick red and golden yellow. Make each panel depict its corresponding scene:
+{scenes}
+
+Use three clearly separated panels in left-to-right order. Include empty speech balloons as clean
+blank shapes, but absolutely no lettering, words, numbers, logos, watermark, or readable print.
+Keep the characters recognizable and consistent; do not copy the composition of any prior strip.
+"""
+
+    def _load_history(self) -> dict[str, Any]:
+        records: dict[str, dict[str, Any]] = {}
+        for path in (self._history_path(), self._archive_history_path()):
+            try:
+                value = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if not isinstance(value, dict):
+                continue
+            for source in value.get("records", []):
+                record_date = str(source.get("date", ""))
+                if not record_date:
+                    continue
+                target = records.setdefault(record_date, {"date": record_date})
+                target["text_signatures"] = sorted(
+                    set(target.get("text_signatures", []))
+                    | set(source.get("text_signatures", []))
+                )
+                for key in ("image_sha256", "bridge_sha256"):
+                    if source.get(key):
+                        target[key] = source[key]
+        return {"records": [records[key] for key in sorted(records)]}
+
+    def _record(self, day: date, content: dict[str, Any], image: bytes) -> None:
+        history = self._load_history()
+        records = [
+            record for record in history.get("records", []) if record.get("date") != day.isoformat()
+        ]
+        records.append(
+            {
+                "date": day.isoformat(),
+                "text_signatures": self._text_signatures(content),
+                "image_sha256": hashlib.sha256(image).hexdigest(),
+            }
+        )
+        self._atomic_json(self._history_path(), {"records": records})
+
+    def _recent_drafts(self, day: date, history: dict[str, Any]) -> list[str]:
+        drafts: list[str] = []
+        for record in sorted(history.get("records", []), key=lambda item: item.get("date", ""))[
+            -14:
+        ]:
+            if record.get("date") == day.isoformat():
+                continue
+            cached = self.load_cached(date.fromisoformat(record["date"]))
+            if cached:
+                drafts.extend(self._summarize_content(cached))
+        return drafts[-56:]
+
+    @classmethod
+    def _historical_text_signatures(cls, history: dict[str, Any]) -> set[str]:
+        signatures = {
+            signature
+            for record in history.get("records", [])
+            for signature in record.get("text_signatures", [])
+        }
+        signatures.update(cls._legacy_signatures())
+        return signatures
+
+    @staticmethod
+    def _legacy_signatures() -> set[str]:
+        signatures: set[str] = set()
+        joke_path = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "jokes.json"
+        try:
+            jokes = json.loads(joke_path.read_text(encoding="utf-8")).get("jokes", [])
+        except (OSError, json.JSONDecodeError):
+            jokes = []
+        for joke in jokes:
+            for key in ("setup", "punchline"):
+                if joke.get(key):
+                    signatures.update(DailyPuzzleContentGenerator._hash_text("joke", joke[key]))
+            signatures.update(
+                DailyPuzzleContentGenerator._hash_text(
+                    "joke", str(joke.get("setup", "")) + " " + str(joke.get("punchline", ""))
+                )
+            )
+        for phrase in (
+            "A good box score tells the story before the first cup of coffee is gone.",
+            "The longest season is measured one morning paper at a time.",
+            "Yesterday's numbers become today's arguments around the breakfast table.",
+            "Every game leaves behind a story hidden in the scorebook.",
+            "A quiet morning and a crowded sports page make excellent company.",
+            "The standings remember every victory, but fans remember how it felt.",
+            "There is always another game, another inning and another edition.",
+        ):
+            signatures.update(DailyPuzzleContentGenerator._hash_text("cryptogram", phrase))
+        for dialogue in (
+            "How's your team doing, Pop? Down by three. That's yesterday's score! "
+            "I'm still emotionally processing it.",
+        ):
+            signatures.update(DailyPuzzleContentGenerator._hash_text("comic", dialogue))
+        return signatures
+
+    @classmethod
+    def _text_signatures(cls, content: dict[str, Any]) -> list[str]:
+        values: list[tuple[str, str]] = []
+        values.append(("cryptogram", str(content["cryptogram"]["quote"])))
+        values.append(("joke", str(content["joke"]["setup"])))
+        values.append(("joke", str(content["joke"]["punchline"])))
+        values.append(
+            ("joke", str(content["joke"]["setup"]) + " " + str(content["joke"]["punchline"]))
+        )
+        values.extend(("astrology", str(content["astrology"][sign.casefold()])) for sign in SIGNS)
+        values.append(
+            (
+                "comic",
+                " ".join(
+                    f"{panel['scene']} {panel['dialogue']}" for panel in content["comic"]["panels"]
+                ),
+            )
+        )
+        return [
+            signature for category, value in values for signature in cls._hash_text(category, value)
+        ]
+
+    @staticmethod
+    def _hash_text(category: str, value: str) -> set[str]:
+        normalized = re.sub(r"[^a-z0-9]+", " ", value.casefold()).strip()
+        if not normalized:
+            return set()
+        return {f"{category}:{hashlib.sha256(normalized.encode('utf-8')).hexdigest()}"}
+
+    @staticmethod
+    def _summarize_content(content: dict[str, Any]) -> list[str]:
+        return [
+            str(content["cryptogram"]["quote"]),
+            str(content["joke"]["setup"]) + " / " + str(content["joke"]["punchline"]),
+            *[str(content["astrology"][sign.casefold()]) for sign in SIGNS],
+            *[f"{panel['scene']} {panel['dialogue']}" for panel in content["comic"]["panels"]],
+        ]
+
+    @staticmethod
+    def _collision_text(content: dict[str, Any], _signature: str | None) -> str:
+        return " | ".join(DailyPuzzleContentGenerator._summarize_content(content))
+
+    @staticmethod
+    def _validate_content(content: dict[str, Any]) -> None:
+        try:
+            quote = str(content["cryptogram"]["quote"]).strip()
+            setup = str(content["joke"]["setup"]).strip()
+            punchline = str(content["joke"]["punchline"]).strip()
+            astrology = content["astrology"]
+            panels = content["comic"]["panels"]
+        except (KeyError, TypeError) as exc:
+            raise DailyContentError("Daily content is missing a required section") from exc
+        if not 8 <= len(quote.split()) <= 18:
+            raise DailyContentError("Cryptogram quote must contain 8 to 18 words")
+        if not setup or len(setup.split()) > 30 or not punchline or len(punchline.split()) > 24:
+            raise DailyContentError("Daily joke is empty or too long")
+        for sign in SIGNS:
+            words = str(astrology.get(sign.casefold(), "")).split()
+            if not 8 <= len(words) <= 42:
+                raise DailyContentError(f"{sign} horoscope must contain 8 to 42 words")
+        if len(panels) != 3:
+            raise DailyContentError("Sportzballz must contain exactly three comic panels")
+        for panel in panels:
+            if len(str(panel.get("scene", "")).split()) < 3:
+                raise DailyContentError("Each comic panel needs a visual scene")
+            if not str(panel.get("dialogue", "")).strip():
+                raise DailyContentError("Each comic panel needs dialogue")
+
+    def _record_for_previous(self, previous_day: date, edition: dict[str, Any]) -> dict[str, Any]:
+        signatures: list[str] = []
+        try:
+            quote = edition["cryptogram"].get("answer") or edition["cryptogram"].get("quote")
+            if quote:
+                signatures.extend(self._hash_text("cryptogram", str(quote)))
+        except (KeyError, TypeError):
+            pass
+        try:
+            joke = edition["joke"]
+            setup = str(joke.get("setup", ""))
+            punchline = str(joke.get("punchline", ""))
+            signatures.extend(self._hash_text("joke", setup))
+            signatures.extend(self._hash_text("joke", punchline))
+            signatures.extend(self._hash_text("joke", setup + " " + punchline))
+        except (KeyError, TypeError):
+            pass
+        for horoscope in (edition.get("astrology") or {}).values():
+            signatures.extend(self._hash_text("astrology", str(horoscope)))
+        comic = edition.get("comic") or {}
+        if comic.get("panels"):
+            comic_text = " ".join(
+                f"{panel.get('scene', '')} {panel.get('dialogue', '')}" for panel in comic["panels"]
+            )
+        else:
+            comic_text = str(comic.get("caption", ""))
+        signatures.extend(self._hash_text("comic", comic_text))
+        record = {"date": previous_day.isoformat(), "text_signatures": signatures}
+        hands = (edition.get("bridge") or {}).get("hands")
+        if hands:
+            record["bridge_sha256"] = self._bridge_hash(hands)
+        return record
+
+    def _content_path(self, day: date) -> Path:
+        return self._cache_dir / f"{day.isoformat()}.json"
+
+    def _image_path(self, day: date) -> Path:
+        return self._cache_dir / f"sportzballz-{day.isoformat()}.png"
+
+    def _history_path(self) -> Path:
+        return self._cache_dir / "history.json"
+
+    def _archive_history_path(self) -> Path:
+        return self._cache_dir / "history-archive.json"
+
+    @staticmethod
+    def _atomic_write(path: Path, content: bytes) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix(path.suffix + ".tmp")
+        temporary.write_bytes(content)
+        temporary.replace(path)
+
+    @classmethod
+    def _atomic_json(cls, path: Path, value: dict[str, Any]) -> None:
+        cls._atomic_write(path, (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode())

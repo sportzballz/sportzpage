@@ -48,7 +48,8 @@ def test_publish_date_is_separate_from_coverage_date() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
 
     assert 'date -d \'yesterday\' +%F' in workflow
-    assert 'publication_date=$(TZ=America/New_York date +%F)' in workflow
+    assert 'PUBLICATION_DATE="$(TZ=America/New_York date +%F)"' in workflow
+    assert 'echo "PUBLICATION_DATE=$PUBLICATION_DATE" >> "$GITHUB_ENV"' in workflow
     assert '--edition-date "$PUBLICATION_DATE"' in workflow
     assert workflow.count('--publication-date "$PUBLICATION_DATE"') == 2
     assert 'src.nhl.generator --date "$PUBLICATION_DATE"' in workflow
@@ -75,3 +76,19 @@ def test_deploy_generates_and_assembles_puzzles() -> None:
     assert "python -m src.puzzles.generator" in workflow
     assert "--puzzles-dir build/puzzles" in workflow
     assert "/subscriber/current/puzzles/edition.json" in workflow
+    assert "--previous-edition-json /tmp/current-puzzles-edition.json" in workflow
+    assert "${{ github.run_id }}" in workflow
+
+
+def test_deploy_preserves_and_archives_immutable_daily_puzzle_assets() -> None:
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+
+    assert workflow.count('--exclude "subscriber/archive/puzzles/*"') == 2
+    assert 'ARCHIVE_PREFIX="subscriber/archive/puzzles/${PUBLICATION_DATE}"' in workflow
+    assert "Refusing to replace immutable puzzle archive object" in workflow
+    assert '"public,max-age=31536000,immutable"' in workflow
+    assert 'subscriber/archive/puzzles/history.json' in workflow
+    assert 'HISTORY_CACHE="build/ai-cache/puzzle-daily/history-archive.json"' in workflow
+    assert '"no-cache,max-age=0,must-revalidate"' in workflow
+    assert "build/puzzles/edition.json" in workflow
+    assert '"build/puzzles/sportzballz-${PUBLICATION_DATE}.png"' in workflow
