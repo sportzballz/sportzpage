@@ -98,7 +98,7 @@ ART_REVIEW_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
-CONTENT_VERSION = 4
+CONTENT_VERSION = 5
 
 
 class DailyContentError(RuntimeError):
@@ -353,7 +353,8 @@ Approve only if the joke has a natural, immediately understandable setup and gen
 punchline, not merely a motivational or sentimental statement; the comic is one continuous
 three-panel story with a clear comic setup, escalation, and a funny payoff; each panel has exactly
 one named speaker and one short line of dialogue; every line fits its depicted scene; and the humor
-is clean and original. Reject forced
+is clean and original. The comic premise must not depend on a baseball, other ball, bat, glove, or
+equipment; use fan, scoreboard, seating, ticket, or concession situations. Reject forced
 puns, generic pep talks, random topic changes, abstract exposition, disconnected panel gags,
 unclear references, and punchlines that do not resolve the setup with a laugh. Be strict. Return
 concise actionable issues when rejecting. Review only these fields:
@@ -404,14 +405,17 @@ must have a direct setup-to-punchline connection; avoid forced puns or wordplay 
 Every comic must tell one self-contained comedic story: panel 1 establishes a concrete visible
 sports moment and comic problem; panel 2 escalates that same situation; panel 3 delivers a short,
 funny payoff resolving the original setup. Keep dialogue natural, brief, and unmistakably linked
-to each scene. Each panel must have exactly one speaker (Pop or Jo) and one spoken line of at most
-16 words; do not put multiple speakers or dialogue lines in one panel. Place that speaker clearly
-in view, with their mouth visible and room above them for a speech balloon. Avoid abstract
+to each scene. Do not base the gag on hitting, catching, or throwing; avoid mentioning balls, bats,
+or gloves in dialogue or scene descriptions. Prefer a fan, scoreboard, seating, ticket, or
+concession moment. Each panel must have exactly one speaker (Pop or Jo) and one spoken line of
+at most 16 words; do not put multiple speakers or dialogue lines in one panel. Place the speaker
+clearly in view, with their mouth visible and room above them for a speech balloon. Avoid abstract
 exposition, unexplained terms, generic slogans, random topic shifts, and disconnected panel gags.
 Each panel needs a concise visual scene and dialogue; use recurring
 characters Pop (a kindly older baseball fan with glasses and a cap) and Jo (his granddaughter),
 with a light newspaper-and-sports sensibility. Do not use
 real team logos, famous characters, named cartoonists, or imitations of existing comic strips.
+For the illustration, choose a stadium-fan or scoreboard gag that does not require any ball or bat.
 Keep all writing original; no quotations or sourced jokes.
 
 Astrology is for entertainment only: make it playful and reflective, not factual prediction or
@@ -517,10 +521,11 @@ Avoid these recent daily items:
         )
         image_data = base64.b64encode(image).decode("ascii")
         prompt = f"""Visual art review: inspect this generated three-panel Sportzballz strip.
-Reject if any panel shows duplicate/extra baseballs, duplicated body parts, broken hands/anatomy,
-a batter swinging with the bat behind their back or in an impossible direction, confusing baseball
-action, or other obvious visual artifacts. Each panel must have exactly one blank speech balloon,
-and its tail must point clearly to that panel's named speaker, not another character or empty space.
+Reject if any panel shows any ball or bat, duplicated body parts, broken hands/anatomy, or other
+obvious visual artifacts. The illustration brief intentionally avoids ball action, so no baseball,
+softball, other sports ball, or bat should appear anywhere. Each panel must have exactly one blank
+speech balloon, and its tail must point clearly to that panel's named speaker, not another character
+or empty space.
 The named speaker must be visible; balloon tail should end at that speaker's mouth/head. Do not
 approve merely because the art style is attractive. Return specific problems to fix and approve
 only if all panels pass.
@@ -584,11 +589,10 @@ Use three clearly separated panels in left-to-right order. In each panel, show t
 clearly with their mouth/head unobstructed, and draw exactly one large blank speech balloon whose
 single obvious tail points directly to that speaker's mouth/head. The tail must not point to
 another character or empty space. Keep the balloon near the top with room for a few lines of
-later-added text. Keep the baseball action simple and anatomically correct: exactly one baseball
-per panel, never duplicate or ghost a ball, and no extra sports balls. If a batter is swinging,
-both hands grip the handle normally and the bat swings forward toward the pitcher, never behind the
-batter's back. Show only the action described in that panel. No lettering, words, numbers, logos,
-watermark, or readable print. Keep the characters consistent; do not copy prior strip compositions.
+later-added text. Show baseball through stadium setting, scoreboard, fans, or concessions only.
+Do not draw any baseball, other ball, bat, glove, or other sports equipment. Show only the action
+described in that panel. No lettering, words, numbers, logos, watermark, or readable print. Keep
+the characters consistent; do not copy prior strip compositions.
 """
 
     def _load_history(self) -> dict[str, Any]:
