@@ -36,7 +36,7 @@ def test_best_daily_pick_chooses_highest_ev_from_current_day(monkeypatch) -> Non
             pass
 
     monkeypatch.setattr(
-        sportzballz.requests,
+        sportzballz.httpx,
         "get",
         lambda url, **_kwargs: Response(pages[url]),
     )
@@ -63,6 +63,6 @@ def test_stale_or_non_same_day_pick_is_ignored(monkeypatch) -> None:
         def raise_for_status(self) -> None:
             pass
 
-    monkeypatch.setattr(sportzballz.requests, "get", lambda *_args, **_kwargs: Response())
+    monkeypatch.setattr(sportzballz.httpx, "get", lambda *_args, **_kwargs: Response())
 
     assert sportzballz.best_daily_pick(date(2026, 12, 3)) is None

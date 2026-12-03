@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime
 from typing import Any
 
-import requests
+import httpx
 from bs4 import BeautifulSoup
 
 
@@ -27,7 +27,7 @@ _PROB_RE = re.compile(r"(\d+(?:\.\d+)?)%\s*probability\b", re.IGNORECASE)
 
 
 def _fetch_pick(sport: str, url: str, edition_date: date) -> dict[str, Any] | None:
-    response = requests.get(
+    response = httpx.get(
         url,
         timeout=8,
         headers={"User-Agent": "TheDailySportsPage/1.0 (daily pick attribution)"},
@@ -96,7 +96,7 @@ def best_daily_pick(edition_date: date) -> dict[str, Any] | None:
         for future in as_completed(futures):
             try:
                 pick = future.result()
-            except (requests.RequestException, ValueError, TypeError):
+            except (httpx.HTTPError, ValueError, TypeError):
                 continue
             if pick is not None:
                 picks.append(pick)
