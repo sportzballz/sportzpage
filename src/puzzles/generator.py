@@ -24,6 +24,9 @@ from src.puzzles.sportzballz import best_daily_pick
 from src.rendering.edition_meta import daypart_edition, format_eastern_time, volume_number
 
 EASTERN = ZoneInfo("America/New_York")
+# Independent from content generation: bump this when the serialized page
+# structure changes so existing immutable archive snapshots remain untouched.
+ARCHIVE_REVISION = 7
 
 CHESS_PUZZLES = (
     {
@@ -338,6 +341,7 @@ def puzzle_page(
     return {
         "edition_date": day,
         "content_version": daily_content.get("content_version", CONTENT_VERSION),
+        "archive_revision": ARCHIVE_REVISION,
         "generated_at": datetime.now(EASTERN),
         "market_slug": DEFAULT_MARKET.slug,
         "market_label": DEFAULT_MARKET.label,

@@ -24,6 +24,7 @@ def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
     following = puzzle_page(date(2026, 12, 1), _offline_daily_content(date(2026, 12, 1)))
 
     assert first["cryptogram"] == repeated["cryptogram"]
+    assert first["archive_revision"] == 7
     assert first["bridge"] == repeated["bridge"]
     assert first["cryptogram"]["encoded"] != first["cryptogram"]["answer"]
     assert first["cryptogram"] != following["cryptogram"]
