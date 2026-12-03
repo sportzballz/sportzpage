@@ -1,0 +1,53 @@
+{
+  "comics": [
+    {
+      "title": "Little Nemo in Slumberland",
+      "caption": "Ha! Ha! I see smugglers in the distance!",
+      "date": "c. 1910",
+      "image": "/static/puzzles/little-nemo-1910.jpg",
+      "source": "https://www.loc.gov/pictures/item/2003675426/"
+    },
+    {
+      "title": "Little Nemo in Slumberland",
+      "caption": "I’m going home and leave you fellows, if you don’t go soon!",
+      "date": "c. 1910",
+      "image": "/static/puzzles/comics/little-nemo-1910-02.jpg",
+      "source": "https://www.loc.gov/pictures/item/2004672673/"
+    },
+    {
+      "title": "Little Nemo in Slumberland",
+      "caption": "Hey! What’s goin’ on here?",
+      "date": "November 22, 1908",
+      "image": "/static/puzzles/comics/little-nemo-1908-11-22.jpg",
+      "source": "https://www.loc.gov/pictures/item/2009616051/"
+    },
+    {
+      "title": "Little Nemo in Slumberland",
+      "caption": "Well, I suppose we might as well not worry and just take it easy! See what turns up next.",
+      "date": "September 5, 1909",
+      "image": "/static/puzzles/comics/little-nemo-1909-09-05.jpg",
+      "source": "https://www.loc.gov/pictures/item/2009616052/"
+    },
+    {
+      "title": "Sportzballz",
+      "caption": "Pop and Jo are still catching up on yesterday’s game.",
+      "date": "December 3, 2026",
+      "image": "/static/puzzles/comics/sportzballz-2026-12-03.png",
+      "original": true
+    },
+    {
+      "title": "Little Nemo in Slumberland",
+      "caption": "Oug! Oug! Glabble gick iggle gouck!",
+      "date": "June 26, 1910",
+      "image": "/static/puzzles/comics/little-nemo-1910-06-26.jpg",
+      "source": "https://www.loc.gov/pictures/item/2016684809/"
+    },
+    {
+      "title": "Little Nemo in Slumberland",
+      "caption": "That fellow said whoever finds us will get a million dollars.",
+      "date": "December 14, 1907",
+      "image": "/static/puzzles/comics/little-nemo-1907-12-14.jpg",
+      "source": "https://www.loc.gov/pictures/item/2016684847/"
+    }
+  ]
+}

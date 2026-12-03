@@ -129,6 +129,7 @@ CRYPTOGRAMS = (
 
 JOKE_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "jokes.json"
 CHESS_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "chess.json"
+COMIC_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "comics.json"
 
 def _seed(day: date, namespace: str) -> int:
     digest = hashlib.sha256(f"tdsp:{namespace}:{day.isoformat()}".encode()).digest()
@@ -221,6 +222,11 @@ def _joke(day: date) -> dict[str, str]:
     return {"setup": selected["setup"], "punchline": selected["punchline"]}
 
 
+def _comic(day: date) -> dict[str, str]:
+    comics = json.loads(COMIC_LIBRARY.read_text(encoding="utf-8"))["comics"]
+    return dict(comics[day.toordinal() % len(comics)])
+
+
 def puzzle_page(day: date) -> dict[str, Any]:
     return {
         "edition_date": day,
@@ -232,6 +238,7 @@ def puzzle_page(day: date) -> dict[str, Any]:
         "bridge": _bridge(day),
         "cryptogram": _cryptogram(day),
         "joke": _joke(day),
+        "comic": _comic(day),
         "yesterday": {
             "date": day - timedelta(days=1),
             "chess": _chess(day - timedelta(days=1))["solution"],

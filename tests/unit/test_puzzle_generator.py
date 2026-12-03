@@ -42,6 +42,17 @@ def test_daily_chess_puzzle_uses_valid_library_variation() -> None:
     assert "Best line:" in puzzle["explanation"]
 
 
+def test_daily_comic_changes_by_day_and_includes_sportzballz() -> None:
+    first = puzzle_page(date(2026, 12, 3))["comic"]
+    following = puzzle_page(date(2026, 12, 4))["comic"]
+
+    assert first["title"] == "Sportzballz"
+    assert first["original"] is True
+    assert first["image"] == "/static/puzzles/comics/sportzballz-2026-12-03.png"
+    assert first != following
+    assert following["source"].startswith("https://www.loc.gov/")
+
+
 def test_bridge_deal_contains_every_card_once() -> None:
     bridge = puzzle_page(date(2026, 11, 30))["bridge"]
     cards = []
