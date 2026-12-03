@@ -174,6 +174,20 @@ jobs:
       - name: Restore durable puzzle uniqueness history
         run: |
           mkdir -p build/ai-cache/puzzle-daily
+          CURRENT_EDITION_KEY="subscriber/current/puzzles/edition.json"
+          CURRENT_EDITION_ERROR="$(mktemp)"
+          if aws s3api head-object --bucket "$SITE_BUCKET" --key "$CURRENT_EDITION_KEY" \
+            >/dev/null 2>"$CURRENT_EDITION_ERROR"; then
+            aws s3 cp "s3://${SITE_BUCKET}/${CURRENT_EDITION_KEY}" \
+              /tmp/current-puzzles-edition.json --only-show-errors
+          elif grep -q "(404)" "$CURRENT_EDITION_ERROR"; then
+            echo "No prior puzzle edition is available to seed today's archive."
+          else
+            cat "$CURRENT_EDITION_ERROR" >&2
+            exit 1
+          fi
+          rm -f "$CURRENT_EDITION_ERROR"
+
           HISTORY_KEY="subscriber/archive/puzzles/history.json"
           HISTORY_CACHE="build/ai-cache/puzzle-daily/history-archive.json"
           HISTORY_ERROR="$(mktemp)"
