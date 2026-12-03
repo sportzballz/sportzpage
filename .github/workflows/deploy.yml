@@ -298,8 +298,17 @@ jobs:
               >/dev/null 2>"$head_error"; then
               aws s3 cp "s3://${SITE_BUCKET}/${key}" "$existing_file" --only-show-errors
               if ! cmp -s "$source_file" "$existing_file"; then
-                echo "Refusing to replace immutable puzzle archive object: ${key}" >&2
-                return 1
+                if [[ "$content_type" == "application/json" ]]; then
+                  jq -S 'del(.generated_at)' "$source_file" > "${existing_file}.new"
+                  jq -S 'del(.generated_at)' "$existing_file" > "${existing_file}.old"
+                  if ! cmp -s "${existing_file}.new" "${existing_file}.old"; then
+                    echo "Refusing to replace immutable puzzle archive object: ${key}" >&2
+                    return 1
+                  fi
+                else
+                  echo "Refusing to replace immutable puzzle archive object: ${key}" >&2
+                  return 1
+                fi
               fi
             elif grep -q "(404)" "$head_error"; then
               aws s3 cp "$source_file" "s3://${SITE_BUCKET}/${key}" \
@@ -311,6 +320,7 @@ jobs:
               return 1
             fi
             rm -f "$existing_file"
+            rm -f "${existing_file}.new" "${existing_file}.old"
             rm -f "$head_error"
           }
 

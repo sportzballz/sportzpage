@@ -92,5 +92,6 @@ def test_deploy_preserves_and_archives_immutable_daily_puzzle_assets() -> None:
     assert '"no-cache,max-age=0,must-revalidate"' in workflow
     assert 'CURRENT_EDITION_KEY="subscriber/current/puzzles/edition.json"' in workflow
     assert "/tmp/current-puzzles-edition.json --only-show-errors" in workflow
+    assert "jq -S 'del(.generated_at)'" in workflow
     assert "build/puzzles/edition.json" in workflow
     assert '"build/puzzles/sportzballz-${PUBLICATION_DATE}.png"' in workflow
