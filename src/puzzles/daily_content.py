@@ -505,8 +505,10 @@ cream-and-navy shirt. Warm hand-inked newspaper cartoon, expressive faces, subtl
 muted cream, navy, brick red and golden yellow. Make each panel depict its corresponding scene:
 {scenes}
 
-Use three clearly separated panels in left-to-right order. Include empty speech balloons as clean
-blank shapes, but absolutely no lettering, words, numbers, logos, watermark, or readable print.
+Use three clearly separated panels in left-to-right order. Include one large, empty, clean speech
+balloon near the top of each panel, with enough open space for several lines of later-added text.
+The balloon interiors must be blank, but absolutely no lettering, words, numbers, logos, watermark,
+or readable print anywhere in the artwork.
 Keep the characters recognizable and consistent; do not copy the composition of any prior strip.
 """
 

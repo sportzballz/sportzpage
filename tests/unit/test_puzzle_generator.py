@@ -283,6 +283,8 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     assert "Pisces" in html
     assert "A new original strip every day" in html
     assert "Panel one" in html
+    assert html.count('class="comic-speech-bubble"') == 3
+    assert 'class="comic-dialogue"' not in html
     assert "Daily Sports Page Staff" in html
     assert "Yesterday’s Answers" not in html
     assert '<svg xmlns="http://www.w3.org/2000/svg"' in html

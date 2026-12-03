@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261203-fun-daily-content">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261203-fun-comic-bubbles">
 </head>
 <body data-market="{{ page.market_slug }}">
   <a href="#puzzle-page" class="skip-link">Skip to FUN!</a>
@@ -114,12 +114,16 @@
       <p class="puzzle-number">A new original strip every day</p>
       <h2 id="daily-comic-heading" class="section-heading">{{ page.comic.title }}</h2>
       <figure style="margin:0 auto;max-width:960px;text-align:center">
-        <img src="{{ page.comic.image }}" alt="{{ page.comic.title }} comic strip dated {{ page.comic.date }}" loading="lazy" style="display:block;width:100%;height:auto">
+        <div class="comic-strip" role="group" aria-label="{{ page.comic.title }} three-panel comic, {{ page.comic.date }}">
+          {% for panel in page.comic.panels %}
+          <div class="comic-panel" role="group" aria-label="Panel {{ loop.index }}">
+            <img src="{{ page.comic.image }}" alt="" aria-hidden="true" loading="lazy" style="transform:translateX(-{{ (loop.index0 * 100 / 3)|round(3) }}%)">
+            <div class="comic-speech-bubble"><p>{{ panel.dialogue }}</p></div>
+          </div>
+          {% endfor %}
+        </div>
         <figcaption class="comic-date">{{ page.comic.date }}</figcaption>
       </figure>
-      <ol class="comic-dialogue" aria-label="Sportzballz panel dialogue">
-        {% for panel in page.comic.panels %}<li><span>Panel {{ loop.index }}</span><p>{{ panel.dialogue }}</p></li>{% endfor %}
-      </ol>
     </section>
 
     {% if page.yesterday %}
