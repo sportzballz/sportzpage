@@ -60,9 +60,10 @@ TEXT_SCHEMA: dict[str, Any] = {
                         "type": "object",
                         "properties": {
                             "scene": {"type": "string"},
+                            "speaker": {"type": "string", "enum": ["Pop", "Jo"]},
                             "dialogue": {"type": "string"},
                         },
-                        "required": ["scene", "dialogue"],
+                        "required": ["scene", "speaker", "dialogue"],
                         "additionalProperties": False,
                     },
                     "minItems": 3,
@@ -87,7 +88,17 @@ REVIEW_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
-CONTENT_VERSION = 3
+ART_REVIEW_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "approved": {"type": "boolean"},
+        "issues": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+    },
+    "required": ["approved", "issues"],
+    "additionalProperties": False,
+}
+
+CONTENT_VERSION = 4
 
 
 class DailyContentError(RuntimeError):
@@ -340,8 +351,9 @@ class DailyPuzzleContentGenerator:
         prompt = f"""Copy desk review: assess the joke and Sportzballz comic in this daily edition.
 Approve only if the joke has a natural, immediately understandable setup and genuinely funny
 punchline, not merely a motivational or sentimental statement; the comic is one continuous
-three-panel story with a clear comic setup, escalation, and a funny payoff; every line of dialogue
-fits the depicted scene and has clear referents; and the humor is clean and original. Reject forced
+three-panel story with a clear comic setup, escalation, and a funny payoff; each panel has exactly
+one named speaker and one short line of dialogue; every line fits its depicted scene; and the humor
+is clean and original. Reject forced
 puns, generic pep talks, random topic changes, abstract exposition, disconnected panel gags,
 unclear references, and punchlines that do not resolve the setup with a laugh. Be strict. Return
 concise actionable issues when rejecting. Review only these fields:
@@ -392,8 +404,11 @@ must have a direct setup-to-punchline connection; avoid forced puns or wordplay 
 Every comic must tell one self-contained comedic story: panel 1 establishes a concrete visible
 sports moment and comic problem; panel 2 escalates that same situation; panel 3 delivers a short,
 funny payoff resolving the original setup. Keep dialogue natural, brief, and unmistakably linked
-to each scene. Avoid abstract exposition, unexplained terms, generic slogans, random topic shifts,
-and disconnected panel gags. Each panel needs a concise visual scene and dialogue; use recurring
+to each scene. Each panel must have exactly one speaker (Pop or Jo) and one spoken line of at most
+16 words; do not put multiple speakers or dialogue lines in one panel. Place that speaker clearly
+in view, with their mouth visible and room above them for a speech balloon. Avoid abstract
+exposition, unexplained terms, generic slogans, random topic shifts, and disconnected panel gags.
+Each panel needs a concise visual scene and dialogue; use recurring
 characters Pop (a kindly older baseball fan with glasses and a cap) and Jo (his granddaughter),
 with a light newspaper-and-sports sensibility. Do not use
 real team logos, famous characters, named cartoonists, or imitations of existing comic strips.
@@ -455,10 +470,15 @@ Avoid these recent daily items:
         for _attempt in range(1, 4):
             image = self._request_image(prompt)
             digest = hashlib.sha256(image).hexdigest()
-            if digest not in previous_images:
+            if digest in previous_images:
+                prompt += " Compose a visually distinct, newly staged comic strip."
+                continue
+            review = self._review_image(image, content)
+            if review["approved"]:
                 return image
             prompt += (
-                " Create a clearly different scene layout, poses, and background from prior art."
+                " Correct these art-review issues in a fresh composition: "
+                + "; ".join(review["issues"])
             )
         raise DailyContentError(
             f"Could not create original Sportzballz art for {day} after 3 attempts"
@@ -490,10 +510,65 @@ Avoid these recent daily items:
         except (ValueError, TypeError) as exc:
             raise DailyContentError("Image generation returned invalid base64 artwork") from exc
 
+    def _review_image(self, image: bytes, content: dict[str, Any]) -> dict[str, Any]:
+        plan = "\n".join(
+            f"Panel {index}: {panel['speaker']} says {panel['dialogue']!r}. Scene: {panel['scene']}"
+            for index, panel in enumerate(content["comic"]["panels"], start=1)
+        )
+        image_data = base64.b64encode(image).decode("ascii")
+        prompt = f"""Visual art review: inspect this generated three-panel Sportzballz strip.
+Reject if any panel shows duplicate/extra baseballs, duplicated body parts, broken hands/anatomy,
+a batter swinging with the bat behind their back or in an impossible direction, confusing baseball
+action, or other obvious visual artifacts. Each panel must have exactly one blank speech balloon,
+and its tail must point clearly to that panel's named speaker, not another character or empty space.
+The named speaker must be visible; balloon tail should end at that speaker's mouth/head. Do not
+approve merely because the art style is attractive. Return specific problems to fix and approve
+only if all panels pass.
+Panel-by-panel scene and speaker plan:
+{plan}
+"""
+        response = self._client.post(
+            "https://api.openai.com/v1/responses",
+            headers={"Authorization": f"Bearer {self._api_key}"},
+            json={
+                "model": self._text_model,
+                "input": [
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "input_text", "text": prompt},
+                            {
+                                "type": "input_image",
+                                "image_url": f"data:image/png;base64,{image_data}",
+                            },
+                        ],
+                    }
+                ],
+                "text": {
+                    "format": {
+                        "type": "json_schema",
+                        "name": "tdsp_comic_art_review",
+                        "strict": True,
+                        "schema": ART_REVIEW_SCHEMA,
+                    }
+                },
+            },
+        )
+        response.raise_for_status()
+        payload = response.json()
+        for item in payload.get("output", []):
+            for result in item.get("content", []):
+                if result.get("type") == "output_text" and result.get("text"):
+                    try:
+                        return json.loads(str(result["text"]))
+                    except json.JSONDecodeError as exc:
+                        raise DailyContentError("Visual art review returned invalid JSON") from exc
+        raise DailyContentError("Visual art review did not return a result")
+
     @staticmethod
     def _image_prompt(content: dict[str, Any]) -> str:
         scenes = "\n".join(
-            f"Panel {index}: {panel['scene']}"
+            f"Panel {index}: {panel['scene']} {panel['speaker']} says: {panel['dialogue']}"
             for index, panel in enumerate(content["comic"]["panels"], start=1)
         )
         return f"""Create an original, wide horizontal three-panel newspaper comic
@@ -505,11 +580,15 @@ cream-and-navy shirt. Warm hand-inked newspaper cartoon, expressive faces, subtl
 muted cream, navy, brick red and golden yellow. Make each panel depict its corresponding scene:
 {scenes}
 
-Use three clearly separated panels in left-to-right order. Include one large, empty, clean speech
-balloon near the top of each panel, with enough open space for several lines of later-added text.
-The balloon interiors must be blank, but absolutely no lettering, words, numbers, logos, watermark,
-or readable print anywhere in the artwork.
-Keep the characters recognizable and consistent; do not copy the composition of any prior strip.
+Use three clearly separated panels in left-to-right order. In each panel, show the named speaker
+clearly with their mouth/head unobstructed, and draw exactly one large blank speech balloon whose
+single obvious tail points directly to that speaker's mouth/head. The tail must not point to
+another character or empty space. Keep the balloon near the top with room for a few lines of
+later-added text. Keep the baseball action simple and anatomically correct: exactly one baseball
+per panel, never duplicate or ghost a ball, and no extra sports balls. If a batter is swinging,
+both hands grip the handle normally and the bat swings forward toward the pitcher, never behind the
+batter's back. Show only the action described in that panel. No lettering, words, numbers, logos,
+watermark, or readable print. Keep the characters consistent; do not copy prior strip compositions.
 """
 
     def _load_history(self) -> dict[str, Any]:
@@ -641,7 +720,8 @@ Keep the characters recognizable and consistent; do not copy the composition of 
             (
                 "comic",
                 " ".join(
-                    f"{panel['scene']} {panel['dialogue']}" for panel in content["comic"]["panels"]
+                    f"{panel.get('speaker', '')} {panel['scene']} {panel['dialogue']}"
+                    for panel in content["comic"]["panels"]
                 ),
             )
         )
@@ -662,7 +742,10 @@ Keep the characters recognizable and consistent; do not copy the composition of 
             str(content["cryptogram"]["quote"]),
             str(content["joke"]["setup"]) + " / " + str(content["joke"]["punchline"]),
             *[str(content["astrology"][sign.casefold()]) for sign in SIGNS],
-            *[f"{panel['scene']} {panel['dialogue']}" for panel in content["comic"]["panels"]],
+            *[
+                f"{panel.get('speaker', '')} {panel['scene']} {panel['dialogue']}"
+                for panel in content["comic"]["panels"]
+            ],
         ]
 
     @staticmethod
@@ -692,8 +775,11 @@ Keep the characters recognizable and consistent; do not copy the composition of 
         for panel in panels:
             if len(str(panel.get("scene", "")).split()) < 3:
                 raise DailyContentError("Each comic panel needs a visual scene")
-            if not str(panel.get("dialogue", "")).strip():
-                raise DailyContentError("Each comic panel needs dialogue")
+            dialogue = str(panel.get("dialogue", "")).strip()
+            if panel.get("speaker") not in {"Pop", "Jo"}:
+                raise DailyContentError("Each comic panel must identify Pop or Jo as its speaker")
+            if not dialogue or len(dialogue.split()) > 16 or "\n" in dialogue:
+                raise DailyContentError("Each comic panel needs one short line of dialogue")
 
     def _record_for_previous(self, previous_day: date, edition: dict[str, Any]) -> dict[str, Any]:
         signatures: list[str] = []

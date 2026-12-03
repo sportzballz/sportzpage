@@ -934,6 +934,8 @@ body {
   top: 1.5%;
   left: 7%;
   display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: center;
   width: 76%;
   height: 22%;
   place-items: center;
@@ -942,11 +944,17 @@ body {
   text-align: center;
 }
 
+.comic-speaker {
+  font: 800 clamp(0.5rem, 0.8vw, 0.62rem)/1 var(--font-sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
 .comic-speech-bubble p {
   max-height: 100%;
   margin: 0;
   overflow: hidden;
-  font: 700 clamp(0.62rem, 1.2vw, 0.88rem)/1.2 Georgia, "Times New Roman", serif;
+  font: 700 clamp(0.66rem, 1.2vw, 0.88rem)/1.2 Georgia, "Times New Roman", serif;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }

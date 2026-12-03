@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261203-fun-comic-bubbles">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261203-fun-comic-tail-speakers">
 </head>
 <body data-market="{{ page.market_slug }}">
   <a href="#puzzle-page" class="skip-link">Skip to FUN!</a>
@@ -118,7 +118,10 @@
           {% for panel in page.comic.panels %}
           <div class="comic-panel" role="group" aria-label="Panel {{ loop.index }}">
             <img src="{{ page.comic.image }}" alt="" aria-hidden="true" loading="lazy" style="transform:translateX(-{{ (loop.index0 * 100 / 3)|round(3) }}%)">
-            <div class="comic-speech-bubble"><p>{{ panel.dialogue }}</p></div>
+            <div class="comic-speech-bubble" aria-label="{{ panel.speaker }} says">
+              <span class="comic-speaker">{{ panel.speaker }}</span>
+              <p>{{ panel.dialogue }}</p>
+            </div>
           </div>
           {% endfor %}
         </div>

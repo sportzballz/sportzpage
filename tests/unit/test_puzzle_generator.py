@@ -115,7 +115,9 @@ class _FakeOpenAIClient:
         if url.endswith("/responses"):
             self.responses += 1
             body = kwargs["json"]
-            if "Copy desk review:" in body["input"]:
+            if "Copy desk review:" in body["input"] or "Visual art review:" in str(
+                body["input"]
+            ):
                 content = {"approved": True, "issues": []}
             else:
                 match = re.search(r"edition date (\d{4}-\d{2}-\d{2})", body["input"])
@@ -153,7 +155,7 @@ def test_daily_content_is_unique_cached_and_includes_new_comic_art(tmp_path: Pat
     assert first["astrology"] != following["astrology"]
     assert first["comic"] != following["comic"]
     assert first_image.read_bytes() != following_image.read_bytes()
-    assert client.responses == 4
+    assert client.responses == 6
     assert client.images == 2
 
 
@@ -186,7 +188,7 @@ def test_same_day_old_content_is_regenerated_instead_of_recovered(tmp_path: Path
     content, _image = generator.generate(day, previous_edition=old_edition)
 
     assert content["content_version"] == CONTENT_VERSION
-    assert client.responses == 2
+    assert client.responses == 3
     assert client.images == 1
 
 
@@ -284,6 +286,7 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     assert "A new original strip every day" in html
     assert "Panel one" in html
     assert html.count('class="comic-speech-bubble"') == 3
+    assert html.count('class="comic-speaker"') == 3
     assert 'class="comic-dialogue"' not in html
     assert "Daily Sports Page Staff" in html
     assert "Yesterday’s Answers" not in html

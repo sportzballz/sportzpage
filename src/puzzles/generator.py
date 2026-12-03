@@ -295,14 +295,17 @@ def _offline_daily_content(day: date) -> dict[str, Any]:
             "panels": [
                 {
                     "scene": f"Pop and Jo share a new sports-page moment for {stamp}.",
+                    "speaker": "Jo",
                     "dialogue": f"Panel one, {stamp}.",
                 },
                 {
                     "scene": f"The game-day conversation changes on {stamp}.",
+                    "speaker": "Pop",
                     "dialogue": f"Panel two, {stamp}.",
                 },
                 {
                     "scene": f"Pop smiles at the latest score on {stamp}.",
+                    "speaker": "Jo",
                     "dialogue": f"Panel three, {stamp}.",
                 },
             ]
