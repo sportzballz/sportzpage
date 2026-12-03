@@ -98,7 +98,7 @@ ART_REVIEW_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
-CONTENT_VERSION = 5
+CONTENT_VERSION = 6
 
 
 class DailyContentError(RuntimeError):
@@ -351,12 +351,15 @@ class DailyPuzzleContentGenerator:
         prompt = f"""Copy desk review: assess the joke and Sportzballz comic in this daily edition.
 Approve only if the joke has a natural, immediately understandable setup and genuinely funny
 punchline, not merely a motivational or sentimental statement; the comic is one continuous
-three-panel story with a clear comic setup, escalation, and a funny payoff; each panel has exactly
-one named speaker and one short line of dialogue; every line fits its depicted scene; and the humor
+three-panel story with a clear comic setup, escalation, and a funny payoff that is caused by the
+events in panels 1 and 2; each panel has exactly one named speaker and one short line of dialogue;
+every line fits its depicted scene; and the humor
 is clean and original. The comic premise must not depend on a baseball, other ball, bat, glove, or
 equipment; use fan, scoreboard, seating, ticket, or concession situations. Reject forced
 puns, generic pep talks, random topic changes, abstract exposition, disconnected panel gags,
-unclear references, and punchlines that do not resolve the setup with a laugh. Be strict. Return
+unclear references, non-sequitur endings, unexplained prizes, or outcomes that do not follow from
+the setup. Test whether a reader can explain the gag's cause and payoff in one simple sentence; if
+not, reject it. Be strict. Return
 concise actionable issues when rejecting. Review only these fields:
 {json.dumps({'joke': content['joke'], 'comic': content['comic']}, ensure_ascii=False)}
 """
@@ -407,7 +410,10 @@ sports moment and comic problem; panel 2 escalates that same situation; panel 3 
 funny payoff resolving the original setup. Keep dialogue natural, brief, and unmistakably linked
 to each scene. Do not base the gag on hitting, catching, or throwing; avoid mentioning balls, bats,
 or gloves in dialogue or scene descriptions. Prefer a fan, scoreboard, seating, ticket, or
-concession moment. Each panel must have exactly one speaker (Pop or Jo) and one spoken line of
+concession moment. Each event in panel 2 and panel 3 must be a plausible direct continuation of the
+prior panel, and the last line must make the original setup funny; do not introduce an unexplained
+reward, object, or new character to force the ending. Each panel must have exactly one speaker
+(Pop or Jo) and one spoken line of
 at most 16 words; do not put multiple speakers or dialogue lines in one panel. Place the speaker
 clearly in view, with their mouth visible and room above them for a speech balloon. Avoid abstract
 exposition, unexplained terms, generic slogans, random topic shifts, and disconnected panel gags.
