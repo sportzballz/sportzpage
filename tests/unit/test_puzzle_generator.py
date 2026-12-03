@@ -64,7 +64,7 @@ def test_daily_comic_is_original_and_uses_fresh_script_each_day() -> None:
     first = puzzle_page(first_day, _offline_daily_content(first_day))["comic"]
     following = puzzle_page(following_day, _offline_daily_content(following_day))["comic"]
 
-    assert first["title"] == "Sportzballz"
+    assert first["title"] == "Soup du Jour"
     assert first["original"] is True
     assert first["image"] == "/subscriber/current/puzzles/sportzballz-2026-12-03.png"
     assert first["panels"] != following["panels"]
@@ -269,6 +269,18 @@ def test_archived_editions_seed_daily_text_and_bridge_uniqueness(tmp_path: Path)
 def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     day = date(2026, 11, 30)
     page = puzzle_page(day, _offline_daily_content(day))
+    page["sportzballz_pick"] = {
+        "sport": "NBA",
+        "selection": "CHI +136",
+        "matchup": "Cleveland Cavaliers at Chicago Bulls",
+        "game_time": "Mon, Nov 30 · 8:00 PM ET",
+        "market": "Moneyline",
+        "odds": "+136",
+        "probability": 62.2,
+        "expected_value_pct": 46.9,
+        "source_url": "https://sportzballz.io/nba/",
+        "edition_date": day.isoformat(),
+    }
     html = render_puzzle_page(page, tmp_path).read_text()
 
     assert "FUN!" in html
@@ -288,7 +300,14 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     assert "A new original strip every day" in html
     assert "Panel one" in html
     assert html.count('class="comic-speech-bubble"') == 3
-    assert html.count('class="comic-speaker"') == 3
+    assert "comic-speaker" not in html
+    assert "Pop: Panel two" not in html
+    assert "Jo: Panel one" not in html
+    assert "Soup du Jour" in html
+    assert 'id="sportzballz-pick"' in html
+    assert "Sportzballz Pick of the Day" in html
+    assert "NBA · CHI +136" in html
+    assert "+46.9% estimated EV" in html
     assert 'class="comic-dialogue"' not in html
     assert "Daily Sports Page Staff" in html
     assert "Yesterday’s Answers" not in html

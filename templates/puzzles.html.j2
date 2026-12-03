@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261203-fun-comic-tail-speakers">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261203-soup-du-jour-ballz-pick">
 </head>
 <body data-market="{{ page.market_slug }}">
   <a href="#puzzle-page" class="skip-link">Skip to FUN!</a>
@@ -32,6 +32,7 @@
     <li><a href="#bridge">Bridge Hand</a></li>
     <li><a href="#cryptogram">Cryptogram</a></li>
     <li><a href="#joke">Joke of the Day</a></li>
+    <li><a href="#sportzballz-pick">Ballz Pick of the Day</a></li>
     <li><a href="#astrology">Fortune Cookie</a></li>
     <li><a href="#daily-comic">Daily Comic</a></li>
     {% if page.yesterday %}<li><a href="#answers">Yesterday’s Answers</a></li>{% endif %}
@@ -110,6 +111,21 @@
       </div>
     </section>
 
+    <section id="sportzballz-pick" class="section puzzle-card sportzballz-pick" aria-labelledby="sportzballz-pick-heading">
+      <p class="puzzle-number">Across today’s active sports</p>
+      <h2 id="sportzballz-pick-heading" class="section-heading">Sportzballz Pick of the Day</h2>
+      {% if page.sportzballz_pick %}
+      <p class="sportzballz-pick-selection"><strong>{{ page.sportzballz_pick.sport }} · {{ page.sportzballz_pick.selection }}</strong></p>
+      <p>{{ page.sportzballz_pick.matchup }}{% if page.sportzballz_pick.game_time %} · {{ page.sportzballz_pick.game_time }}{% endif %}</p>
+      <p>{{ page.sportzballz_pick.market }} · {{ page.sportzballz_pick.odds }}{% if page.sportzballz_pick.probability is not none %} · {{ '%.1f'|format(page.sportzballz_pick.probability) }}% model probability{% endif %} · {{ '%+.1f'|format(page.sportzballz_pick.expected_value_pct) }}% estimated EV</p>
+      <p class="sportzballz-pick-note">The highest expected-value same-day Ballz Pick among sports with an active, priced slate. Model estimates only—not a guarantee; lines and availability can change.</p>
+      {% else %}
+      <p>No official same-day Ballz Pick is available across the active sports slates right now.</p>
+      <p class="sportzballz-pick-note">We’ll show a pick when Sportzballz publishes a dated, priced selection for today.</p>
+      {% endif %}
+      <p class="sportzballz-pick-credit">Pick data: Sportzballz</p>
+    </section>
+
     <section id="daily-comic" class="section puzzle-card" aria-labelledby="daily-comic-heading" style="margin-top:1.5rem">
       <p class="puzzle-number">A new original strip every day</p>
       <h2 id="daily-comic-heading" class="section-heading">{{ page.comic.title }}</h2>
@@ -118,8 +134,7 @@
           {% for panel in page.comic.panels %}
           <div class="comic-panel" role="group" aria-label="Panel {{ loop.index }}">
             <img src="{{ page.comic.image }}" alt="" aria-hidden="true" loading="lazy" style="transform:translateX(-{{ (loop.index0 * 100 / 3)|round(3) }}%)">
-            <div class="comic-speech-bubble" aria-label="{{ panel.speaker }} says">
-              <span class="comic-speaker">{{ panel.speaker }}</span>
+            <div class="comic-speech-bubble">
               <p>{{ panel.dialogue }}</p>
             </div>
           </div>

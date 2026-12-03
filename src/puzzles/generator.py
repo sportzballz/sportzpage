@@ -20,6 +20,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from src.markets import DEFAULT_MARKET, MARKETS
 from src.puzzles.daily_content import CONTENT_VERSION, SIGNS, DailyPuzzleContentGenerator
+from src.puzzles.sportzballz import best_daily_pick
 from src.rendering.edition_meta import daypart_edition, format_eastern_time, volume_number
 
 EASTERN = ZoneInfo("America/New_York")
@@ -344,10 +345,11 @@ def puzzle_page(
         "chess": _chess(day),
         "bridge": _bridge(day, previously_used=used_bridge_deals),
         "cryptogram": cryptogram,
+        "sportzballz_pick": None,
         "joke": daily_content["joke"],
         "astrology": {sign: daily_content["astrology"][sign.casefold()] for sign in SIGNS},
         "comic": {
-            "title": "Sportzballz",
+            "title": "Soup du Jour",
             "date": day.strftime("%B %-d, %Y"),
             "image": f"/subscriber/current/puzzles/sportzballz-{day.isoformat()}.png",
             "original": True,
@@ -418,6 +420,9 @@ class PuzzleEditionGenerator:
                 previous_edition,
                 used_bridge_deals=used_bridge_deals,
             )
+            # SportzBallz is an optional live source: a temporary outage must
+            # never prevent the rest of the daily FUN! edition from publishing.
+            page["sportzballz_pick"] = best_daily_pick(self.edition_date)
             content_generator.record_bridge_deal(self.edition_date, page["bridge"]["hands"])
         finally:
             content_generator.close()

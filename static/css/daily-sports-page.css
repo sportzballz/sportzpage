@@ -944,12 +944,6 @@ body {
   text-align: center;
 }
 
-.comic-speaker {
-  font: 800 clamp(0.5rem, 0.8vw, 0.62rem)/1 var(--font-sans);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
 .comic-speech-bubble p {
   max-height: 100%;
   margin: 0;
@@ -957,6 +951,23 @@ body {
   font: 700 clamp(0.66rem, 1.2vw, 0.88rem)/1.2 Georgia, "Times New Roman", serif;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.sportzballz-pick {
+  grid-column: 1 / -1;
+  border-top: 4px double var(--ink, #201c17);
+  border-bottom: 4px double var(--ink, #201c17);
+  text-align: center;
+}
+
+.sportzballz-pick-selection {
+  margin: 0.35rem 0;
+  font: 700 clamp(1.35rem, 4vw, 2rem)/1.1 Georgia, "Times New Roman", serif;
+}
+
+.sportzballz-pick-note,
+.sportzballz-pick-credit {
+  font-size: 0.82rem;
 }
 
 .comic-panel:nth-child(2) .comic-speech-bubble { left: 3%; width: 90%; }
