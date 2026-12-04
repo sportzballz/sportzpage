@@ -32,7 +32,7 @@ def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
     following = puzzle_page(date(2026, 12, 1), _offline_daily_content(date(2026, 12, 1)))
 
     assert first["cryptogram"] == repeated["cryptogram"]
-    assert first["archive_revision"] == 8
+    assert first["archive_revision"] == 9
     assert first["bridge"] == repeated["bridge"]
     assert first["cryptogram"]["encoded"] != first["cryptogram"]["answer"]
     assert first["cryptogram"] != following["cryptogram"]
@@ -207,6 +207,15 @@ def test_comic_dialogue_is_baked_into_variable_sized_bubbles(tmp_path: Path) -> 
         assert output.format == "PNG"
         pixels = output.load()
         bubble_color = (255, 252, 242)
+        bubble_tops = [
+            min(
+                y
+                for x in range(panel * 300, (panel + 1) * 300)
+                for y in range(100)
+                if pixels[x, y] == bubble_color
+            )
+            for panel in range(3)
+        ]
         bubble_areas = [
             sum(
                 pixels[x, y] == bubble_color
@@ -215,6 +224,7 @@ def test_comic_dialogue_is_baked_into_variable_sized_bubbles(tmp_path: Path) -> 
             )
             for panel in range(3)
         ]
+        assert all(top < 40 for top in bubble_tops)
         assert bubble_areas[1] > bubble_areas[0]
         assert bubble_areas[2] == bubble_areas[0]
 

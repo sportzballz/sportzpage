@@ -102,7 +102,7 @@ ART_REVIEW_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
-CONTENT_VERSION = 7
+CONTENT_VERSION = 8
 logger = logging.getLogger(__name__)
 
 
@@ -667,12 +667,13 @@ muted cream, navy, brick red and golden yellow. Make each panel depict its corre
 {scenes}
 
 Use three clearly separated panels in left-to-right order. Draw NO speech balloons; speech bubbles
-and their exact dialogue will be added to the final art in a later typesetting step. In each panel,
-keep the upper area clear and uncluttered for a variable-sized dialogue bubble. Place speakers'
-faces around the middle of the panel, just below that clear area. Put Pop toward the left side and
-Jo toward the right side when present. Keep character poses and props simple; avoid hand traps,
-hands under seats, or gags dependent on precise hand-to-object contact. Show baseball through
-stadium setting, scoreboard, fans, or concessions only.
+and their exact dialogue will be added to the final art in a later typesetting step. Fill each panel
+with its stadium scene; do not leave a large empty sky or blank upper half. Keep only the top quarter
+relatively uncluttered for a variable-sized dialogue bubble. Place speakers' faces around 38% of the
+panel height, just below that area. Put Pop toward the left side and Jo toward the right side when
+present. Keep character poses and props simple; avoid hand traps, hands under seats, or gags
+dependent on precise hand-to-object contact. Show baseball through stadium setting, scoreboard,
+fans, or concessions only.
 Do not draw any baseball, other ball, bat, glove, or other sports equipment. Show only the action
 described in that panel. No speech balloons, lettering, words, numbers, logos, watermark, or
 readable print. Keep the characters consistent; do not copy prior strip compositions.
@@ -805,8 +806,8 @@ readable print. Keep the characters consistent; do not copy prior strip composit
             )
             text_height = text_bbox[3] - text_bbox[1]
             box_height = text_height + padding_y * 2
-            bubble_bottom = round(height * 0.43)
-            bubble_top = max(round(height * 0.025), bubble_bottom - box_height)
+            bubble_top = round(height * 0.025)
+            bubble_bottom = bubble_top + box_height
             bubble_left = round((panel_left + panel_right - bubble_width) / 2)
             bubble_right = bubble_left + bubble_width
             speaker = str(panel.get("speaker", "Pop"))
