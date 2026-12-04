@@ -7,8 +7,14 @@ from pathlib import Path
 
 import chess
 import httpx
+import pytest
 
-from src.puzzles.daily_content import CONTENT_VERSION, SIGNS, DailyPuzzleContentGenerator
+from src.puzzles.daily_content import (
+    CONTENT_VERSION,
+    SIGNS,
+    DailyContentError,
+    DailyPuzzleContentGenerator,
+)
 from src.puzzles.generator import (
     JOKE_LIBRARY,
     _bridge,
@@ -169,6 +175,61 @@ def test_daily_content_is_unique_cached_and_includes_new_comic_art(tmp_path: Pat
     assert first_image.read_bytes() != following_image.read_bytes()
     assert client.responses == 6
     assert client.images == 2
+
+
+def test_prepared_art_retry_continues_until_reviewer_approves(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = _FakeOpenAIClient()
+    generator = DailyPuzzleContentGenerator(
+        cache_dir=tmp_path,
+        api_key="test",
+        retry_art_until_approved=True,
+        client=client,
+    )
+    reviews = 0
+
+    def review(image: bytes, content: dict[str, object]) -> dict[str, object]:
+        nonlocal reviews
+        reviews += 1
+        if reviews < 3:
+            return {"approved": False, "issues": ["Fix the panel composition."]}
+        return {"approved": True, "issues": []}
+
+    monkeypatch.setattr(generator, "_review_image", review)
+    monkeypatch.setattr("src.puzzles.daily_content.time.sleep", lambda _seconds: None)
+
+    _content, image = generator.generate(date(2026, 12, 4))
+
+    assert reviews == 3
+    assert client.images == 3
+    assert image.exists()
+
+
+def test_publish_requires_prepared_content_and_art_without_regenerating(
+    tmp_path: Path,
+) -> None:
+    client = _FakeOpenAIClient()
+    generator = DailyPuzzleContentGenerator(
+        cache_dir=tmp_path,
+        api_key="test",
+        require_prepared_art=True,
+        client=client,
+    )
+
+    with pytest.raises(DailyContentError, match="artifact.*missing"):
+        generator.generate(date(2026, 12, 4))
+
+    prepared_content = _offline_daily_content(date(2026, 12, 4))
+    prepared_content["content_version"] = CONTENT_VERSION
+    (tmp_path / "2026-12-04.json").write_text(
+        json.dumps(prepared_content), encoding="utf-8"
+    )
+    with pytest.raises(DailyContentError, match="comic art artifact.*missing"):
+        generator.generate(date(2026, 12, 4))
+
+    assert client.responses == 0
+    assert client.images == 0
 
 
 def test_same_day_retry_recovers_exact_published_content_without_ai_calls(tmp_path: Path) -> None:

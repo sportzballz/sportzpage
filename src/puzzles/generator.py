@@ -390,6 +390,8 @@ class PuzzleEditionGenerator:
     cache_dir: Path = Path("build/ai-cache/puzzle-daily")
     previous_edition_path: Path | None = None
     history_seed_dir: Path | None = None
+    retry_art_until_approved: bool = False
+    require_prepared_art: bool = False
 
     def generate(self, output_dir: Path) -> Path:
         previous_edition = None
@@ -400,7 +402,11 @@ class PuzzleEditionGenerator:
                 )
             except json.JSONDecodeError:
                 previous_edition = None
-        content_generator = DailyPuzzleContentGenerator(cache_dir=self.cache_dir)
+        content_generator = DailyPuzzleContentGenerator(
+            cache_dir=self.cache_dir,
+            retry_art_until_approved=self.retry_art_until_approved,
+            require_prepared_art=self.require_prepared_art,
+        )
         try:
             historical_editions = []
             if self.history_seed_dir and self.history_seed_dir.exists():
@@ -442,12 +448,24 @@ def main() -> None:
     parser.add_argument("--previous-edition-json", type=Path)
     parser.add_argument("--cache-dir", type=Path, default=Path("build/ai-cache/puzzle-daily"))
     parser.add_argument("--history-seed-dir", type=Path)
+    parser.add_argument(
+        "--retry-art-until-approved",
+        action="store_true",
+        help="Keep generating and reviewing comic art until it passes review.",
+    )
+    parser.add_argument(
+        "--require-prepared-art",
+        action="store_true",
+        help="Fail instead of generating new FUN! text or comic art if today's prepared artifact is missing.",
+    )
     args = parser.parse_args()
     path = PuzzleEditionGenerator(
         args.date,
         cache_dir=args.cache_dir,
         previous_edition_path=args.previous_edition_json,
         history_seed_dir=args.history_seed_dir,
+        retry_art_until_approved=args.retry_art_until_approved,
+        require_prepared_art=args.require_prepared_art,
     ).generate(args.build_dir)
     print(f"Puzzle edition rendered to {path}")
 

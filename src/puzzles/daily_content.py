@@ -3,8 +3,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import logging
 import os
 import re
+import time
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -99,6 +101,7 @@ ART_REVIEW_SCHEMA: dict[str, Any] = {
 }
 
 CONTENT_VERSION = 6
+logger = logging.getLogger(__name__)
 
 
 class DailyContentError(RuntimeError):
@@ -115,6 +118,8 @@ class DailyPuzzleContentGenerator:
         api_key: str | None = None,
         text_model: str | None = None,
         image_model: str | None = None,
+        retry_art_until_approved: bool = False,
+        require_prepared_art: bool = False,
         client: httpx.Client | None = None,
     ) -> None:
         self._cache_dir = cache_dir or Path(
@@ -125,6 +130,8 @@ class DailyPuzzleContentGenerator:
         self._image_model = image_model or os.getenv(
             "PUZZLE_IMAGE_MODEL", "gpt-image-2.6-sunburst"
         )
+        self._retry_art_until_approved = retry_art_until_approved
+        self._require_prepared_art = require_prepared_art
         self._client = client or httpx.Client(timeout=240.0)
         self._owns_client = client is None
 
@@ -212,10 +219,20 @@ class DailyPuzzleContentGenerator:
         content_path = self._content_path(day)
         image_path = self._image_path(day)
         cached = self.load_cached(day)
+        if self._require_prepared_art and (
+            cached is None or cached.get("content_version") != CONTENT_VERSION
+        ):
+            raise DailyContentError(
+                f"Approved FUN! content artifact for {day} is missing or incompatible"
+            )
         if cached is not None and cached.get("content_version") == CONTENT_VERSION:
             self._validate_content(cached)
             if not image_path.is_file():
-                image = self._generate_unique_image(day, cached)
+                if self._require_prepared_art:
+                    raise DailyContentError(f"Approved comic art artifact for {day} is missing")
+                image = self._generate_unique_image(
+                    day, cached, retry_until_approved=self._retry_art_until_approved
+                )
                 self._atomic_write(image_path, image)
             self._record(day, cached, image_path.read_bytes())
             return cached, image_path
@@ -292,7 +309,12 @@ class DailyPuzzleContentGenerator:
         content = self._generate_unique_text(day, history)
         content["edition_date"] = day.isoformat()
         content["content_version"] = CONTENT_VERSION
-        image = self._generate_unique_image(day, content, history=history)
+        image = self._generate_unique_image(
+            day,
+            content,
+            history=history,
+            retry_until_approved=self._retry_art_until_approved,
+        )
         self._atomic_write(image_path, image)
         self._atomic_json(content_path, content)
         self._record(day, content, image)
@@ -470,6 +492,7 @@ Avoid these recent daily items:
         content: dict[str, Any],
         *,
         history: dict[str, Any] | None = None,
+        retry_until_approved: bool = False,
     ) -> bytes:
         history = history if history is not None else self._load_history()
         previous_images = {
@@ -479,19 +502,32 @@ Avoid these recent daily items:
             if image_hash
         }
         prompt = self._image_prompt(content)
-        for _attempt in range(1, 4):
-            image = self._request_image(prompt)
-            digest = hashlib.sha256(image).hexdigest()
-            if digest in previous_images:
-                prompt += " Compose a visually distinct, newly staged comic strip."
-                continue
-            review = self._review_image(image, content)
-            if review["approved"]:
-                return image
+        attempt = 0
+        while retry_until_approved or attempt < 3:
+            attempt += 1
+            try:
+                image = self._request_image(prompt)
+                digest = hashlib.sha256(image).hexdigest()
+                if digest in previous_images:
+                    issues = ["The generated artwork duplicates an earlier comic image."]
+                else:
+                    review = self._review_image(image, content)
+                    if review["approved"]:
+                        logger.info("Art reviewer approved the comic on attempt %s", attempt)
+                        return image
+                    issues = review["issues"]
+            except (httpx.HTTPError, DailyContentError) as exc:
+                if not retry_until_approved:
+                    raise
+                issues = [f"Art generation or review request failed: {exc}"]
+
+            logger.warning("Art reviewer rejected attempt %s: %s", attempt, "; ".join(issues))
             prompt += (
                 " Correct these art-review issues in a fresh composition: "
-                + "; ".join(review["issues"])
+                + "; ".join(issues)
             )
+            if retry_until_approved:
+                time.sleep(min(attempt * 2, 30))
         raise DailyContentError(
             f"Could not create original Sportzballz art for {day} after 3 attempts"
         )

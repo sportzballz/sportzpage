@@ -3,11 +3,25 @@ from pathlib import Path
 WORKFLOW = Path(".github/workflows/deploy.yml")
 
 
-def test_deploy_retries_hourly_from_3am_eastern() -> None:
+def test_deploy_runs_near_six_and_retries_hourly_afterward_eastern() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
 
-    assert 'cron: "17 3-23 * * *"' in workflow
+    assert 'cron: "17 6-23 * * *"' in workflow
     assert 'timezone: "America/New_York"' in workflow
+    assert "Wait for today's approved FUN! art artifact" in workflow
+    assert "Download today's approved FUN! art and content" in workflow
+    assert "--require-prepared-art" in workflow
+
+
+def test_fun_art_is_generated_overnight_and_retried_until_saved_as_a_dated_artifact() -> None:
+    workflow = Path(".github/workflows/prepare-fun-art.yml").read_text(encoding="utf-8")
+
+    assert 'cron: "7 0-23 * * *"' in workflow
+    assert 'timezone: "America/New_York"' in workflow
+    assert "--retry-art-until-approved" in workflow
+    assert "tdsp-fun-${{ steps.edition.outputs.date }}" in workflow
+    assert "Check whether today's art artifact is already ready" in workflow
+    assert "actions/upload-artifact@v4" in workflow
 
 
 def test_scheduled_retry_skips_only_after_all_editions_are_live() -> None:
@@ -85,7 +99,7 @@ def test_deploy_preserves_and_archives_immutable_daily_puzzle_assets() -> None:
 
     assert workflow.count('--exclude "subscriber/archive/puzzles/*"') == 2
     assert 'ARCHIVE_PREFIX="subscriber/archive/puzzles/${PUBLICATION_DATE}"' in workflow
-    assert 'ARCHIVE_PREFIX="${ARCHIVE_PREFIX}/revision-${CONTENT_VERSION}"' in workflow
+    assert 'ARCHIVE_PREFIX="${ARCHIVE_PREFIX}/revision-${ARCHIVE_REVISION}"' in workflow
     assert "Refusing to replace immutable puzzle archive object" in workflow
     assert '"public,max-age=31536000,immutable"' in workflow
     assert 'subscriber/archive/puzzles/history.json' in workflow
