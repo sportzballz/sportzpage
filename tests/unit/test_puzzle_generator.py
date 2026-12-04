@@ -321,6 +321,24 @@ def test_same_day_retry_recovers_exact_published_content_without_ai_calls(tmp_pa
     assert client.images == 0
 
 
+def test_same_day_art_version_upgrade_preserves_published_text(tmp_path: Path) -> None:
+    day = date(2026, 12, 4)
+    old_content = _offline_daily_content(day)
+    old_content["content_version"] = CONTENT_VERSION - 1
+    edition = puzzle_page(day, old_content)
+    client = _FakeOpenAIClient()
+    generator = DailyPuzzleContentGenerator(cache_dir=tmp_path, api_key="test", client=client)
+
+    content, image = generator.generate(day, previous_edition=edition)
+
+    assert content["joke"] == edition["joke"]
+    assert content["comic"]["panels"] == edition["comic"]["panels"]
+    assert content["content_version"] == CONTENT_VERSION
+    assert image.is_file()
+    assert client.images == 1
+    assert client.responses == 1  # art review only; no replacement daily copy
+
+
 def test_same_day_old_content_is_regenerated_instead_of_recovered(tmp_path: Path) -> None:
     day = date(2026, 12, 3)
     old_edition = puzzle_page(day, _offline_daily_content(day))

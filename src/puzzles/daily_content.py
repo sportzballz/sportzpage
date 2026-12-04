@@ -264,6 +264,30 @@ class DailyPuzzleContentGenerator:
                 self._record(day, published, image)
                 return published, image_path
 
+        # A one-version migration is used for rendering-only changes such as the
+        # dialogue compositor. Keep today's already-published words and refresh
+        # only the artwork, rather than generating a second edition for the date.
+        if (
+            previous_edition
+            and published_date == day.isoformat()
+            and previous_edition.get("content_version") == CONTENT_VERSION - 1
+        ):
+            published = self._content_from_edition(previous_edition)
+            if published is not None:
+                self._validate_content(published)
+                published["edition_date"] = day.isoformat()
+                published["content_version"] = CONTENT_VERSION
+                image = self._generate_unique_image(
+                    day,
+                    published,
+                    history=self._load_history(),
+                    retry_until_approved=self._retry_art_until_approved,
+                )
+                self._atomic_write(image_path, image)
+                self._atomic_json(content_path, published)
+                self._record(day, published, image)
+                return published, image_path
+
         if not self._api_key:
             raise DailyContentError(
                 "OPENAI_API_KEY is required; refusing to publish stale FUN! content"
