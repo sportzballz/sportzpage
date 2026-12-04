@@ -188,21 +188,30 @@ def test_prepared_art_retry_continues_until_reviewer_approves(
         client=client,
     )
     reviews = 0
+    prompts: list[str] = []
+    request_image = generator._request_image
+
+    def generate_image(prompt: str) -> bytes:
+        prompts.append(prompt)
+        return request_image(prompt)
 
     def review(image: bytes, content: dict[str, object]) -> dict[str, object]:
         nonlocal reviews
         reviews += 1
-        if reviews < 3:
-            return {"approved": False, "issues": ["Fix the panel composition."]}
+        if reviews < 5:
+            return {"approved": False, "issues": [f"Fix issue {reviews}."]}
         return {"approved": True, "issues": []}
 
     monkeypatch.setattr(generator, "_review_image", review)
+    monkeypatch.setattr(generator, "_request_image", generate_image)
     monkeypatch.setattr("src.puzzles.daily_content.time.sleep", lambda _seconds: None)
 
     _content, image = generator.generate(date(2026, 12, 4))
 
-    assert reviews == 3
-    assert client.images == 3
+    assert reviews == 5
+    assert client.images == 5
+    assert "Fix issue 1." not in prompts[-1]
+    assert "Fix issue 4." in prompts[-1]
     assert image.exists()
 
 

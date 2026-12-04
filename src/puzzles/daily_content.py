@@ -501,10 +501,17 @@ Avoid these recent daily items:
             for image_hash in ([record.get("image_sha256")] + record.get("image_sha256s", []))
             if image_hash
         }
-        prompt = self._image_prompt(content)
+        base_prompt = self._image_prompt(content)
+        revision_notes: list[str] = []
         attempt = 0
         while retry_until_approved or attempt < 3:
             attempt += 1
+            prompt = base_prompt
+            if revision_notes:
+                prompt += (
+                    " Correct these art-review issues in a fresh composition: "
+                    + "; ".join(revision_notes)
+                )
             try:
                 image = self._request_image(prompt)
                 digest = hashlib.sha256(image).hexdigest()
@@ -522,10 +529,7 @@ Avoid these recent daily items:
                 issues = [f"Art generation or review request failed: {exc}"]
 
             logger.warning("Art reviewer rejected attempt %s: %s", attempt, "; ".join(issues))
-            prompt += (
-                " Correct these art-review issues in a fresh composition: "
-                + "; ".join(issues)
-            )
+            revision_notes = (revision_notes + issues)[-3:]
             if retry_until_approved:
                 time.sleep(min(attempt * 2, 30))
         raise DailyContentError(
