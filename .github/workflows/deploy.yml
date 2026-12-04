@@ -108,7 +108,7 @@ jobs:
         id: fun-artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          ARTIFACT_NAME: tdsp-fun-${{ steps.edition.outputs.publication_date }}
+          ARTIFACT_NAME: tdsp-fun-v7-${{ steps.edition.outputs.publication_date }}
         run: |
           DEADLINE=$((SECONDS + 5 * 60 * 60))
           while (( SECONDS < DEADLINE )); do
@@ -236,7 +236,7 @@ jobs:
       - name: Download today's approved FUN! art and content
         uses: actions/download-artifact@v4
         with:
-          name: tdsp-fun-${{ steps.edition.outputs.publication_date }}
+          name: tdsp-fun-v7-${{ steps.edition.outputs.publication_date }}
           path: build/ai-cache/puzzle-daily
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}

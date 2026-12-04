@@ -929,30 +929,6 @@ body {
   object-fit: fill;
 }
 
-.comic-speech-bubble {
-  position: absolute;
-  top: 1.5%;
-  left: 7%;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  align-content: center;
-  width: 76%;
-  height: 22%;
-  place-items: center;
-  padding: 7% 8% 4%;
-  color: #201c17;
-  text-align: center;
-}
-
-.comic-speech-bubble p {
-  max-height: 100%;
-  margin: 0;
-  overflow: hidden;
-  font: 700 clamp(0.66rem, 1.2vw, 0.88rem)/1.2 Georgia, "Times New Roman", serif;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
 .sportzballz-pick {
   grid-column: 1 / -1;
   border-top: 4px double var(--ink, #201c17);
@@ -969,9 +945,6 @@ body {
 .sportzballz-pick-credit {
   font-size: 0.82rem;
 }
-
-.comic-panel:nth-child(2) .comic-speech-bubble { left: 3%; width: 90%; }
-.comic-panel:nth-child(3) .comic-speech-bubble { width: 82%; }
 
 .joke-credit {
   margin: 0.65rem 0 0;
@@ -1006,8 +979,6 @@ body {
   .comic-panel { aspect-ratio: 0.5; border-right: 0; border-bottom: 2px solid #29251f; }
   .comic-panel:last-child { border-bottom: 0; }
   .comic-panel > img { width: 300%; height: 100%; }
-  .comic-speech-bubble { width: 77%; height: 22%; top: 1.5%; }
-  .comic-speech-bubble p { font-size: clamp(0.82rem, 3.4vw, 1.05rem); }
   .yesterday-answers > div { grid-template-columns: 1fr; gap: 0; }
 }
 

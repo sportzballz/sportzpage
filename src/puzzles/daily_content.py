@@ -8,11 +8,13 @@ import os
 import re
 import time
 from datetime import date
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
 
 import httpx
+from PIL import Image, ImageDraw, ImageFont
 
 SIGNS = (
     "Aries",
@@ -100,7 +102,7 @@ ART_REVIEW_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
-CONTENT_VERSION = 6
+CONTENT_VERSION = 7
 logger = logging.getLogger(__name__)
 
 
@@ -516,7 +518,8 @@ Avoid these recent daily items:
                     + "; ".join(revision_notes)
                 )
             try:
-                image = self._request_image(prompt)
+                generated_art = self._request_image(prompt)
+                image = self._composite_dialogue(generated_art, content)
                 digest = hashlib.sha256(image).hexdigest()
                 if digest in previous_images:
                     issues = ["The generated artwork duplicates an earlier comic image."]
@@ -571,11 +574,11 @@ Avoid these recent daily items:
             for index, panel in enumerate(content["comic"]["panels"], start=1)
         )
         image_data = base64.b64encode(image).decode("ascii")
-        prompt = f"""Visual art review: inspect this generated three-panel Sportzballz artwork, which is
-the image layer under a web-rendered comic. The web page adds the script dialogue as legible text
-inside each balloon after image generation. Therefore, the artwork should have one blank speech
-balloon per panel; reject lettering inside the artwork's balloons because it will be duplicated or
-garbled under the web text overlay. Do not mistake the separate web overlay for part of this image.
+        prompt = f"""Visual art review: inspect this final three-panel Sportzballz image. The exact
+script dialogue and variable-sized speech balloons have already been typeset into the image by
+code after the art was generated. The words are supposed to be visible inside the balloons. Do not
+reject or suggest changes to the wording or lettering; judge only whether the letters are legible
+and fit inside their bubbles without clipping.
 Reject only material defects: any ball or bat, severe anatomy artifacts that make a character or
 action visibly broken, missing/extra body parts, or a continuity error that makes the depicted gag
 hard to understand. Each panel's speaker should be visible, and the balloon tail should clearly
@@ -627,7 +630,7 @@ Panel-by-panel scene and speaker plan:
     @staticmethod
     def _image_prompt(content: dict[str, Any]) -> str:
         scenes = "\n".join(
-            f"Panel {index}: {panel['scene']} {panel['speaker']} says: {panel['dialogue']}"
+            f"Panel {index}: {panel['scene']} Visible speaker: {panel['speaker']}."
             for index, panel in enumerate(content["comic"]["panels"], start=1)
         )
         return f"""Create an original, wide horizontal three-panel newspaper comic
@@ -639,17 +642,179 @@ cream-and-navy shirt. Warm hand-inked newspaper cartoon, expressive faces, subtl
 muted cream, navy, brick red and golden yellow. Make each panel depict its corresponding scene:
 {scenes}
 
-Use three clearly separated panels in left-to-right order. In each panel, show the named speaker
-clearly, and draw exactly one large blank speech balloon for that panel's speaker. The balloon's
-tail should point clearly toward that speaker, but need not physically touch their mouth or head.
-Keep the balloon near the top with room for the panel's dialogue, which the web page will add as
-clean, readable text after generation. Keep character poses and props simple; avoid hand traps,
+Use three clearly separated panels in left-to-right order. Draw NO speech balloons; speech bubbles
+and their exact dialogue will be added to the final art in a later typesetting step. In each panel,
+keep the upper area clear and uncluttered for a variable-sized dialogue bubble. Place speakers'
+faces around the middle of the panel, just below that clear area. Put Pop toward the left side and
+Jo toward the right side when present. Keep character poses and props simple; avoid hand traps,
 hands under seats, or gags dependent on precise hand-to-object contact. Show baseball through
 stadium setting, scoreboard, fans, or concessions only.
 Do not draw any baseball, other ball, bat, glove, or other sports equipment. Show only the action
-described in that panel. No lettering, words, numbers, logos, watermark, or readable print in the
-image layer. Keep the characters consistent; do not copy prior strip compositions.
+described in that panel. No speech balloons, lettering, words, numbers, logos, watermark, or
+readable print. Keep the characters consistent; do not copy prior strip compositions.
 """
+
+    @staticmethod
+    def _comic_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+        candidates = (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+            "/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf",
+            "/System/Library/Fonts/Supplemental/Georgia.ttf",
+            "/Library/Fonts/Georgia.ttf",
+        )
+        for candidate in candidates:
+            if Path(candidate).is_file():
+                return ImageFont.truetype(candidate, size=size)
+        return ImageFont.load_default(size=size)
+
+    @staticmethod
+    def _wrap_dialogue(
+        draw: ImageDraw.ImageDraw,
+        text: str,
+        font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+        max_width: int,
+    ) -> list[str]:
+        lines: list[str] = []
+        current = ""
+        for word in text.split():
+            candidate = f"{current} {word}".strip()
+            if draw.textbbox((0, 0), candidate, font=font)[2] <= max_width:
+                current = candidate
+                continue
+            if current:
+                lines.append(current)
+            current = ""
+            fragment = ""
+            for character in word:
+                fragment_width = draw.textbbox((0, 0), fragment + character, font=font)[2]
+                if fragment_width > max_width and fragment:
+                    lines.append(fragment)
+                    fragment = character
+                else:
+                    fragment += character
+            current = fragment
+        if current:
+            lines.append(current)
+        return lines or [""]
+
+    @classmethod
+    def _composite_dialogue(cls, artwork: bytes, content: dict[str, Any]) -> bytes:
+        """Typeset exact dialogue in fit-to-copy speech bubbles, baked into the PNG."""
+        try:
+            with Image.open(BytesIO(artwork)) as source:
+                image = source.convert("RGB")
+        except (OSError, ValueError) as exc:
+            raise DailyContentError("Generated comic art is not a readable image") from exc
+
+        if image.width < 3 or image.height < 1:
+            raise DailyContentError("Generated comic art is too small for three panels")
+        draw = ImageDraw.Draw(image)
+        ink = (43, 37, 31)
+        paper = (255, 252, 242)
+        panel_width = image.width / 3
+
+        for index, panel in enumerate(content["comic"]["panels"]):
+            panel_left = round(index * panel_width)
+            panel_right = round((index + 1) * panel_width)
+            width = panel_right - panel_left
+            height = image.height
+            padding_x = max(16, round(width * 0.055))
+            padding_y = max(12, round(width * 0.035))
+            max_bubble_width = round(width * 0.92)
+            max_text_width = max_bubble_width - padding_x * 2
+            max_bubble_height = round(height * 0.48)
+            tail_depth = max(30, round(height * 0.10))
+            text = str(panel["dialogue"]).strip()
+
+            layout: tuple[
+                ImageFont.FreeTypeFont | ImageFont.ImageFont,
+                int,
+                list[str],
+                int,
+                int,
+            ] | None = None
+            font_sizes = range(
+                max(22, round(width * 0.075)),
+                max(17, round(width * 0.04)) - 1,
+                -2,
+            )
+            for font_size in font_sizes:
+                font = cls._comic_font(font_size)
+                lines = cls._wrap_dialogue(draw, text, font, max_text_width)
+                text_bbox = draw.multiline_textbbox(
+                    (0, 0),
+                    "\n".join(lines),
+                    font=font,
+                    spacing=max(3, font_size // 5),
+                    align="center",
+                )
+                text_width = text_bbox[2] - text_bbox[0]
+                text_height = text_bbox[3] - text_bbox[1]
+                bubble_width = min(
+                    max_bubble_width,
+                    max(round(width * 0.34), text_width + padding_x * 2),
+                )
+                bubble_height = text_height + padding_y * 2 + tail_depth
+                if bubble_height <= max_bubble_height:
+                    layout = (font, font_size, lines, bubble_width, bubble_height)
+                    break
+            if layout is None:
+                font = cls._comic_font(18)
+                lines = cls._wrap_dialogue(draw, text, font, max_text_width)
+                text_bbox = draw.multiline_textbbox(
+                    (0, 0), "\n".join(lines), font=font, align="center"
+                )
+                bubble_width = min(
+                    max_bubble_width,
+                    max(round(width * 0.34), text_bbox[2] + padding_x * 2),
+                )
+                bubble_height = text_bbox[3] - text_bbox[1] + padding_y * 2 + tail_depth
+                layout = (font, 18, lines, bubble_width, bubble_height)
+
+            font, font_size, lines, bubble_width, bubble_height = layout
+            text_bbox = draw.multiline_textbbox(
+                (0, 0),
+                "\n".join(lines),
+                font=font,
+                spacing=max(3, font_size // 5),
+                align="center",
+            )
+            text_height = text_bbox[3] - text_bbox[1]
+            box_height = text_height + padding_y * 2
+            bubble_bottom = round(height * 0.43)
+            bubble_top = max(round(height * 0.025), bubble_bottom - box_height)
+            bubble_left = round((panel_left + panel_right - bubble_width) / 2)
+            bubble_right = bubble_left + bubble_width
+            speaker = str(panel.get("speaker", "Pop"))
+            speaker_left = speaker == "Pop"
+            tail_base = bubble_left + round(bubble_width * (0.28 if speaker_left else 0.72))
+            tail_tip = panel_left + round(width * (0.20 if speaker_left else 0.80))
+            draw.polygon(
+                [(tail_base - 18, bubble_bottom - 2), (tail_base + 18, bubble_bottom - 2),
+                 (tail_tip, bubble_bottom + tail_depth)],
+                fill=paper,
+                outline=ink,
+            )
+            draw.rounded_rectangle(
+                (bubble_left, bubble_top, bubble_right, bubble_bottom),
+                radius=max(14, round(width * 0.035)),
+                fill=paper,
+                outline=ink,
+                width=max(2, round(width * 0.005)),
+            )
+            draw.multiline_text(
+                ((bubble_left + bubble_right) / 2, (bubble_top + bubble_bottom) / 2),
+                "\n".join(lines),
+                font=font,
+                fill=ink,
+                spacing=max(3, font_size // 5),
+                align="center",
+                anchor="mm",
+            )
+
+        result = BytesIO()
+        image.save(result, format="PNG", optimize=True)
+        return result.getvalue()
 
     def _load_history(self) -> dict[str, Any]:
         records: dict[str, dict[str, Any]] = {}

@@ -3,11 +3,13 @@ import hashlib
 import json
 import re
 from datetime import date, timedelta
+from io import BytesIO
 from pathlib import Path
 
 import chess
 import httpx
 import pytest
+from PIL import Image
 
 from src.puzzles.daily_content import (
     CONTENT_VERSION,
@@ -30,7 +32,7 @@ def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
     following = puzzle_page(date(2026, 12, 1), _offline_daily_content(date(2026, 12, 1)))
 
     assert first["cryptogram"] == repeated["cryptogram"]
-    assert first["archive_revision"] == 7
+    assert first["archive_revision"] == 8
     assert first["bridge"] == repeated["bridge"]
     assert first["cryptogram"]["encoded"] != first["cryptogram"]["answer"]
     assert first["cryptogram"] != following["cryptogram"]
@@ -159,8 +161,11 @@ class _FakeOpenAIClient:
             prompt = kwargs["json"]["prompt"]
             match = re.search(r"dated (\d{4}-\d{2}-\d{2})", prompt)
             assert match
+            image = Image.new("RGB", (900, 600), (210, 198, 170))
+            image_data = BytesIO()
+            image.save(image_data, format="PNG")
             response_body = {
-                "data": [{"b64_json": base64.b64encode(match.group(1).encode()).decode()}]
+                "data": [{"b64_json": base64.b64encode(image_data.getvalue()).decode()}]
             }
         return httpx.Response(200, json=response_body, request=httpx.Request("POST", url))
 
@@ -174,16 +179,44 @@ def test_comic_art_prompts_match_html_dialogue_overlay(tmp_path: Path) -> None:
     content = _offline_daily_content(date(2026, 12, 4))
 
     art_prompt = generator._image_prompt(content)
-    assert "blank speech balloon" in art_prompt
-    assert "web page will add as" in art_prompt
+    assert "NO speech balloons" in art_prompt
+    assert "No speech balloons, lettering, words" in art_prompt
     assert "avoid hand traps" in art_prompt
 
     review = generator._review_image(b"image-bytes", content)
     review_prompt = client.prompts[-1]
     assert review["approved"] is True
-    assert "web page adds the script dialogue as legible text" in review_prompt
-    assert "minor gap or imprecise tail endpoint" in " ".join(review_prompt.split())
+    assert "dialogue and variable-sized speech balloons have already been typeset" in review_prompt
+    assert "The words are supposed to be visible" in review_prompt
     generator.close()
+
+
+def test_comic_dialogue_is_baked_into_variable_sized_bubbles(tmp_path: Path) -> None:
+    short = "Nice catch!"
+    long = "That scoreboard has better eyesight than my old ballpark glasses."
+    content = _offline_daily_content(date(2026, 12, 4))
+    content["comic"]["panels"][0]["dialogue"] = short
+    content["comic"]["panels"][1]["dialogue"] = long
+    content["comic"]["panels"][2]["dialogue"] = short
+    source = Image.new("RGB", (900, 600), (60, 80, 100))
+    source_data = BytesIO()
+    source.save(source_data, format="PNG")
+
+    result = DailyPuzzleContentGenerator._composite_dialogue(source_data.getvalue(), content)
+    with Image.open(BytesIO(result)) as output:
+        assert output.format == "PNG"
+        pixels = output.load()
+        bubble_color = (255, 252, 242)
+        bubble_areas = [
+            sum(
+                pixels[x, y] == bubble_color
+                for x in range(panel * 300, (panel + 1) * 300)
+                for y in range(0, 250)
+            )
+            for panel in range(3)
+        ]
+        assert bubble_areas[1] > bubble_areas[0]
+        assert bubble_areas[2] == bubble_areas[0]
 
 
 def test_daily_content_is_unique_cached_and_includes_new_comic_art(tmp_path: Path) -> None:
@@ -409,7 +442,8 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     assert "Pisces" in html
     assert "A new original strip every day" in html
     assert "Panel one" in html
-    assert html.count('class="comic-speech-bubble"') == 3
+    assert html.count('class="comic-panel"') == 3
+    assert 'class="comic-speech-bubble"' not in html
     assert "comic-speaker" not in html
     assert "Pop: Panel two" not in html
     assert "Jo: Panel one" not in html

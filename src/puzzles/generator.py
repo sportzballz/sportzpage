@@ -26,7 +26,7 @@ from src.rendering.edition_meta import daypart_edition, format_eastern_time, vol
 EASTERN = ZoneInfo("America/New_York")
 # Independent from content generation: bump this when the serialized page
 # structure changes so existing immutable archive snapshots remain untouched.
-ARCHIVE_REVISION = 7
+ARCHIVE_REVISION = 8
 
 CHESS_PUZZLES = (
     {

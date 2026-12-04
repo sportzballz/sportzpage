@@ -132,11 +132,8 @@
       <figure style="margin:0 auto;max-width:960px;text-align:center">
         <div class="comic-strip" role="group" aria-label="{{ page.comic.title }} three-panel comic, {{ page.comic.date }}">
           {% for panel in page.comic.panels %}
-          <div class="comic-panel" role="group" aria-label="Panel {{ loop.index }}">
+          <div class="comic-panel" role="group" aria-label="Panel {{ loop.index }}: {{ panel.dialogue }}">
             <img src="{{ page.comic.image }}" alt="" aria-hidden="true" loading="lazy" style="transform:translateX(-{{ (loop.index0 * 100 / 3)|round(3) }}%)">
-            <div class="comic-speech-bubble">
-              <p>{{ panel.dialogue }}</p>
-            </div>
           </div>
           {% endfor %}
         </div>
