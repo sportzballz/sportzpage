@@ -128,11 +128,21 @@ class _FakeOpenAIClient:
     def __init__(self) -> None:
         self.responses = 0
         self.images = 0
+        self.prompts: list[str] = []
 
     def post(self, url: str, **kwargs: object) -> httpx.Response:
         if url.endswith("/responses"):
             self.responses += 1
             body = kwargs["json"]
+            request_input = body.get("input", "")
+            if isinstance(request_input, list):
+                request_input = "\n".join(
+                    str(item.get("text", ""))
+                    for message in request_input
+                    for item in message.get("content", [])
+                    if item.get("type") == "input_text"
+                )
+            self.prompts.append(str(request_input))
             if "Copy desk review:" in body["input"] or "Visual art review:" in str(
                 body["input"]
             ):
@@ -156,6 +166,24 @@ class _FakeOpenAIClient:
 
     def get(self, url: str, **kwargs: object) -> httpx.Response:
         return httpx.Response(200, content=b"published-comic", request=httpx.Request("GET", url))
+
+
+def test_comic_art_prompts_match_html_dialogue_overlay(tmp_path: Path) -> None:
+    client = _FakeOpenAIClient()
+    generator = DailyPuzzleContentGenerator(cache_dir=tmp_path, api_key="test", client=client)
+    content = _offline_daily_content(date(2026, 12, 4))
+
+    art_prompt = generator._image_prompt(content)
+    assert "blank speech balloon" in art_prompt
+    assert "web page will add as" in art_prompt
+    assert "avoid hand traps" in art_prompt
+
+    review = generator._review_image(b"image-bytes", content)
+    review_prompt = client.prompts[-1]
+    assert review["approved"] is True
+    assert "web page adds the script dialogue as legible text" in review_prompt
+    assert "minor gap or imprecise tail endpoint" in " ".join(review_prompt.split())
+    generator.close()
 
 
 def test_daily_content_is_unique_cached_and_includes_new_comic_art(tmp_path: Path) -> None:

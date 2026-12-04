@@ -433,9 +433,12 @@ Every comic must tell one self-contained comedic story: panel 1 establishes a co
 sports moment and comic problem; panel 2 escalates that same situation; panel 3 delivers a short,
 funny payoff resolving the original setup. Keep dialogue natural, brief, and unmistakably linked
 to each scene. Do not base the gag on hitting, catching, or throwing; avoid mentioning balls, bats,
-or gloves in dialogue or scene descriptions. Prefer a fan, scoreboard, seating, ticket, or
-concession moment. Each event in panel 2 and panel 3 must be a plausible direct continuation of the
-prior panel, and the last line must make the original setup funny; do not introduce an unexplained
+or gloves in dialogue or scene descriptions. Prefer a simple fan, scoreboard, ticket, or
+concession situation that can be understood at a glance. Keep poses and props simple: do not use
+gags that depend on hands being trapped, pinned, hidden, or precisely touching a seat or another
+small object; avoid complicated hand-to-object contact and characters passing objects between
+panels. Each event in panel 2 and panel 3 must be a plausible direct continuation of the prior
+panel, and the last line must make the original setup funny; do not introduce an unexplained
 reward, object, or new character to force the ending. Each panel must have exactly one speaker
 (Pop or Jo) and one spoken line of
 at most 16 words; do not put multiple speakers or dialogue lines in one panel. Place the speaker
@@ -568,15 +571,18 @@ Avoid these recent daily items:
             for index, panel in enumerate(content["comic"]["panels"], start=1)
         )
         image_data = base64.b64encode(image).decode("ascii")
-        prompt = f"""Visual art review: inspect this generated three-panel Sportzballz strip.
-Reject if any panel shows any ball or bat, duplicated body parts, broken hands/anatomy, or other
-obvious visual artifacts. The illustration brief intentionally avoids ball action, so no baseball,
-softball, other sports ball, or bat should appear anywhere. Each panel must have exactly one blank
-speech balloon, and its tail must point clearly to that panel's named speaker, not another character
-or empty space.
-The named speaker must be visible; balloon tail should end at that speaker's mouth/head. Do not
-approve merely because the art style is attractive. Return specific problems to fix and approve
-only if all panels pass.
+        prompt = f"""Visual art review: inspect this generated three-panel Sportzballz artwork, which is
+the image layer under a web-rendered comic. The web page adds the script dialogue as legible text
+inside each balloon after image generation. Therefore, the artwork should have one blank speech
+balloon per panel; reject lettering inside the artwork's balloons because it will be duplicated or
+garbled under the web text overlay. Do not mistake the separate web overlay for part of this image.
+Reject only material defects: any ball or bat, severe anatomy artifacts that make a character or
+action visibly broken, missing/extra body parts, or a continuity error that makes the depicted gag
+hard to understand. Each panel's speaker should be visible, and the balloon tail should clearly
+identify that speaker. It need not physically touch the speaker's mouth or head; do not reject a
+minor gap or imprecise tail endpoint if the speaker is unambiguous. Likewise, do not reject harmless
+stylization or small drawing imperfections. Do not approve merely because the art style is
+attractive. Return concise, specific, fixable issues only when a material defect is present.
 Panel-by-panel scene and speaker plan:
 {plan}
 """
@@ -634,13 +640,15 @@ muted cream, navy, brick red and golden yellow. Make each panel depict its corre
 {scenes}
 
 Use three clearly separated panels in left-to-right order. In each panel, show the named speaker
-clearly with their mouth/head unobstructed, and draw exactly one large blank speech balloon whose
-single obvious tail points directly to that speaker's mouth/head. The tail must not point to
-another character or empty space. Keep the balloon near the top with room for a few lines of
-later-added text. Show baseball through stadium setting, scoreboard, fans, or concessions only.
+clearly, and draw exactly one large blank speech balloon for that panel's speaker. The balloon's
+tail should point clearly toward that speaker, but need not physically touch their mouth or head.
+Keep the balloon near the top with room for the panel's dialogue, which the web page will add as
+clean, readable text after generation. Keep character poses and props simple; avoid hand traps,
+hands under seats, or gags dependent on precise hand-to-object contact. Show baseball through
+stadium setting, scoreboard, fans, or concessions only.
 Do not draw any baseball, other ball, bat, glove, or other sports equipment. Show only the action
-described in that panel. No lettering, words, numbers, logos, watermark, or readable print. Keep
-the characters consistent; do not copy prior strip compositions.
+described in that panel. No lettering, words, numbers, logos, watermark, or readable print in the
+image layer. Keep the characters consistent; do not copy prior strip compositions.
 """
 
     def _load_history(self) -> dict[str, Any]:
