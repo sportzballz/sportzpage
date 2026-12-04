@@ -26,7 +26,7 @@ from src.rendering.edition_meta import daypart_edition, format_eastern_time, vol
 EASTERN = ZoneInfo("America/New_York")
 # Independent from content generation: bump this when the serialized page
 # structure changes so existing immutable archive snapshots remain untouched.
-ARCHIVE_REVISION = 10
+ARCHIVE_REVISION = 11
 
 CHESS_PUZZLES = (
     {
@@ -134,11 +134,58 @@ CRYPTOGRAMS = (
 JOKE_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "jokes.json"
 CHESS_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "chess.json"
 COMIC_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "comics.json"
+SCRAMBLED_EGGS_LIBRARY = Path(__file__).resolve().parents[2] / "data" / "puzzles" / "scrambled-eggs.json"
 
 
 def _seed(day: date, namespace: str) -> int:
     digest = hashlib.sha256(f"tdsp:{namespace}:{day.isoformat()}".encode()).digest()
     return int.from_bytes(digest[:8], "big")
+
+
+def _scrambled_eggs(day: date) -> dict[str, Any]:
+    """Build a deterministic daily word jumble with a letter-by-letter final answer."""
+    library = json.loads(SCRAMBLED_EGGS_LIBRARY.read_text(encoding="utf-8"))
+    words = library["words"]
+    final_answers = library["final_answers"]
+    rng = random.Random(_seed(day, "scrambled-eggs"))
+    final_answer = rng.choice(final_answers)
+    entries = []
+    used_words: set[str] = set()
+
+    for letter in final_answer:
+        candidates = [
+            (word["answer"], index)
+            for word in words
+            for index, char in enumerate(word["answer"])
+            if char == letter and word["answer"] not in used_words
+        ]
+        if not candidates:
+            raise ValueError(f"No word-bank entry can supply letter {letter!r}")
+        answer, marked_index = rng.choice(candidates)
+        used_words.add(answer)
+        scrambled = list(answer)
+        for _ in range(20):
+            rng.shuffle(scrambled)
+            if "".join(scrambled) != answer:
+                break
+        else:
+            raise ValueError(f"Could not scramble {answer!r} into a different arrangement")
+        clue = next(word["clue"] for word in words if word["answer"] == answer)
+        entries.append(
+            {
+                "scrambled": "".join(scrambled),
+                "clue": clue,
+                "answer": answer,
+                "marked_position": marked_index + 1,
+                "marked_letter": letter,
+            }
+        )
+
+    final_clue = next(
+        (word["clue"] for word in words if word["answer"] == final_answer),
+        f"A sports word built from the marked letters: {final_answer}",
+    )
+    return {"entries": entries, "final_answer": final_answer, "final_clue": final_clue}
 
 
 def _chess(day: date) -> dict[str, Any]:
@@ -336,6 +383,8 @@ def puzzle_page(
                     "bridge": previous_edition["bridge"]["answer"],
                     "cryptogram": previous_edition["cryptogram"]["answer"].title(),
                 }
+                if previous_edition.get("jumble", {}).get("final_answer"):
+                    yesterday["jumble"] = previous_edition["jumble"]["final_answer"]
         except (KeyError, TypeError, ValueError):
             yesterday = None
     return {
@@ -349,6 +398,7 @@ def puzzle_page(
         "chess": _chess(day),
         "bridge": _bridge(day, previously_used=used_bridge_deals),
         "cryptogram": cryptogram,
+        "jumble": _scrambled_eggs(day),
         "sportzballz_pick": None,
         "joke": daily_content["joke"],
         "astrology": {sign: daily_content["astrology"][sign.casefold()] for sign in SIGNS},

@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f3e8">
   <title>FUN! — The Daily Sports Page</title>
-  <meta name="description" content="Daily newspaper-style chess, bridge, cryptograms, jokes and comics.">
+  <meta name="description" content="Daily newspaper-style chess, bridge, cryptograms, word jumbles, jokes and comics.">
   <link rel="canonical" href="https://thedailysportspage.com{{ page.canonical_path }}">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261203-soup-du-jour-ballz-pick">
+  <link rel="stylesheet" href="/static/css/daily-sports-page.css?v=20261204-scrambled-eggs">
 </head>
 <body data-market="{{ page.market_slug }}">
   <a href="#puzzle-page" class="skip-link">Skip to FUN!</a>
@@ -31,6 +31,7 @@
     <li><a href="#chess">Chess Corner</a></li>
     <li><a href="#bridge">Bridge Hand</a></li>
     <li><a href="#cryptogram">Cryptogram</a></li>
+    <li><a href="#scrambled-eggs">Scrambled Eggs</a></li>
     <li><a href="#joke">Joke of the Day</a></li>
     <li><a href="#sportzballz-pick">Ballz Pick of the Day</a></li>
     <li><a href="#astrology">Fortune Cookie</a></li>
@@ -91,6 +92,27 @@
         <div class="puzzle-solution crypto-answer" hidden><strong>{{ page.cryptogram.answer|title }}</strong><p>— {{ page.cryptogram.attribution }}</p></div>
       </section>
 
+      <section id="scrambled-eggs" class="section puzzle-card jumble-puzzle" aria-labelledby="scrambled-eggs-heading" data-answer="{{ page.jumble.final_answer }}">
+        <p class="puzzle-number">Puzzle No. {{ page.edition_date.strftime('%j') }}-J</p>
+        <h2 id="scrambled-eggs-heading" class="section-heading">Scrambled Eggs</h2>
+        <p class="puzzle-directions">Unscramble each sports word. Take the numbered letter from each answer, in order, to solve the final clue.</p>
+        <ol class="jumble-list">
+          {% for entry in page.jumble.entries %}
+          <li class="jumble-entry" data-answer="{{ entry.answer }}" data-marked-position="{{ entry.marked_position }}">
+            <span class="jumble-scramble">{{ entry.scrambled }}</span>
+            <span class="jumble-clue">{{ entry.clue }}</span>
+            <label>Answer <input class="jumble-word-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Answer for clue {{ loop.index }}"></label>
+            <span class="jumble-letter-instruction">Take letter {{ entry.marked_position }}</span>
+            <span class="jumble-marked-letter" aria-label="Marked letter"></span>
+          </li>
+          {% endfor %}
+        </ol>
+        <p class="jumble-final-clue"><strong>Final clue:</strong> {{ page.jumble.final_clue }}</p>
+        <label class="jumble-final-label">Final answer <input class="jumble-final-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="{{ page.jumble.final_answer|length }}" aria-label="Final sports word"></label>
+        <p class="jumble-status" role="status" aria-live="polite"></p>
+        <div class="puzzle-actions"><button type="button" data-jumble-action="check">Check</button><button type="button" data-jumble-action="reveal">Reveal</button><button type="button" data-jumble-action="reset">Reset</button></div>
+      </section>
+
       <section id="joke" class="section puzzle-card joke-card" aria-labelledby="joke-heading">
         <p class="puzzle-number">The Daily Chuckle</p>
         <h2 id="joke-heading" class="section-heading">Joke of the Day</h2>
@@ -103,7 +125,6 @@
     <section id="astrology" class="section puzzle-card astrology-card" aria-labelledby="astrology-heading">
       <p class="puzzle-number">For entertainment only</p>
       <h2 id="astrology-heading" class="section-heading">Fortune Cookie</h2>
-      <p class="astrology-intro">A fresh fortune for every sign, written for today.</p>
       <div class="astrology-grid">
         {% for sign, outlook in page.astrology.items() %}
         <article class="astrology-sign"><h3>{{ sign }}</h3><p>{{ outlook }}</p></article>
@@ -144,7 +165,7 @@
     {% if page.yesterday %}
     <section id="answers" class="section yesterday-answers" aria-labelledby="answers-heading">
       <h2 id="answers-heading" class="section-heading">Yesterday’s Answers — {{ page.yesterday.date.strftime('%B %-d') }}</h2>
-      <div><p><strong>Chess:</strong> {{ page.yesterday.chess }}</p><p><strong>Bridge:</strong> {{ page.yesterday.bridge }}</p><p><strong>Cryptogram:</strong> {{ page.yesterday.cryptogram }}</p></div>
+      <div><p><strong>Chess:</strong> {{ page.yesterday.chess }}</p><p><strong>Bridge:</strong> {{ page.yesterday.bridge }}</p><p><strong>Cryptogram:</strong> {{ page.yesterday.cryptogram }}</p>{% if page.yesterday.jumble %}<p><strong>Scrambled Eggs:</strong> {{ page.yesterday.jumble }}</p>{% endif %}</div>
     </section>
     {% endif %}
   </main>

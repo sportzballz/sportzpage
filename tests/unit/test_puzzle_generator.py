@@ -32,7 +32,10 @@ def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
     following = puzzle_page(date(2026, 12, 1), _offline_daily_content(date(2026, 12, 1)))
 
     assert first["cryptogram"] == repeated["cryptogram"]
-    assert first["archive_revision"] == 10
+    assert first["archive_revision"] == 11
+    assert first["jumble"] == repeated["jumble"]
+    assert first["jumble"] != following["jumble"]
+    assert first["jumble"]["final_clue"]
     assert first["bridge"] == repeated["bridge"]
     assert first["cryptogram"]["encoded"] != first["cryptogram"]["answer"]
     assert first["cryptogram"] != following["cryptogram"]
@@ -41,6 +44,27 @@ def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
     assert first["astrology"] != following["astrology"]
     assert first["comic"]["panels"] != following["comic"]["panels"]
     assert first["chess"]["id"] != following["chess"]["id"]
+
+
+def test_scrambled_eggs_are_valid_and_unique_for_a_year() -> None:
+    start = date(2026, 12, 4)
+    puzzles = [
+        puzzle_page(day, _offline_daily_content(day))["jumble"]
+        for day in (start + timedelta(days=offset) for offset in range(365))
+    ]
+    signatures = {
+        (puzzle["final_answer"], tuple(entry["scrambled"] for entry in puzzle["entries"]))
+        for puzzle in puzzles
+    }
+
+    assert len(signatures) == 365
+    for puzzle in puzzles:
+        assert len(puzzle["entries"]) == len(puzzle["final_answer"])
+        assert "".join(entry["marked_letter"] for entry in puzzle["entries"]) == puzzle["final_answer"]
+        for entry in puzzle["entries"]:
+            assert sorted(entry["scrambled"]) == sorted(entry["answer"])
+            assert entry["scrambled"] != entry["answer"]
+            assert entry["answer"][entry["marked_position"] - 1] == entry["marked_letter"]
 
 
 def test_daily_content_defaults_to_terra_and_sunburst(tmp_path: Path, monkeypatch) -> None:
@@ -483,6 +507,12 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     assert 'class="comic-dialogue"' not in html
     assert "Daily Sports Page Staff" in html
     assert "Yesterday’s Answers" not in html
+    assert 'id="scrambled-eggs"' in html
+    assert "Scrambled Eggs" in html
+    assert "A fresh fortune for every sign, written for today." not in html
+    assert "astrology-intro" not in html
+    assert 'data-jumble-action="check"' in html
+    assert "Final clue:" in html
     assert '<svg xmlns="http://www.w3.org/2000/svg"' in html
     assert "chess-square" not in html
     assert 'class="crypto-word"' in html
