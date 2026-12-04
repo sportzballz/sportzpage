@@ -32,7 +32,7 @@ def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
     following = puzzle_page(date(2026, 12, 1), _offline_daily_content(date(2026, 12, 1)))
 
     assert first["cryptogram"] == repeated["cryptogram"]
-    assert first["archive_revision"] == 9
+    assert first["archive_revision"] == 10
     assert first["bridge"] == repeated["bridge"]
     assert first["cryptogram"]["encoded"] != first["cryptogram"]["answer"]
     assert first["cryptogram"] != following["cryptogram"]
@@ -84,7 +84,7 @@ def test_daily_comic_is_original_and_uses_fresh_script_each_day() -> None:
     first = puzzle_page(first_day, _offline_daily_content(first_day))["comic"]
     following = puzzle_page(following_day, _offline_daily_content(following_day))["comic"]
 
-    assert first["title"] == "Soup du Jour"
+    assert first["title"] == "Pop & Jo"
     assert first["original"] is True
     assert first["image"] == "/subscriber/current/puzzles/sportzballz-2026-12-03.png"
     assert first["panels"] != following["panels"]
@@ -475,7 +475,7 @@ def test_renders_newspaper_puzzle_page(tmp_path: Path) -> None:
     assert "comic-speaker" not in html
     assert "Pop: Panel two" not in html
     assert "Jo: Panel one" not in html
-    assert "Soup du Jour" in html
+    assert "Pop &amp; Jo" in html
     assert 'id="sportzballz-pick"' in html
     assert "Sportzballz Pick of the Day" in html
     assert "NBA · CHI +136" in html

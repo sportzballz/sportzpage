@@ -26,7 +26,7 @@ from src.rendering.edition_meta import daypart_edition, format_eastern_time, vol
 EASTERN = ZoneInfo("America/New_York")
 # Independent from content generation: bump this when the serialized page
 # structure changes so existing immutable archive snapshots remain untouched.
-ARCHIVE_REVISION = 9
+ARCHIVE_REVISION = 10
 
 CHESS_PUZZLES = (
     {
@@ -353,7 +353,7 @@ def puzzle_page(
         "joke": daily_content["joke"],
         "astrology": {sign: daily_content["astrology"][sign.casefold()] for sign in SIGNS},
         "comic": {
-            "title": "Soup du Jour",
+            "title": "Pop & Jo",
             "date": day.strftime("%B %-d, %Y"),
             "image": f"/subscriber/current/puzzles/sportzballz-{day.isoformat()}.png",
             "original": True,
