@@ -71,6 +71,7 @@ def test_basic_render_returns_html():
     assert isinstance(result, str)
     assert len(result) > 0
     assert "<!doctype html>" in result.lower()
+    assert '<link rel="preload" href="/static/fonts/Chomsky.woff2" as="font" type="font/woff2" crossorigin>' in result
 
 
 def test_around_the_league_is_not_rendered():
@@ -266,7 +267,7 @@ def test_production_urls_use_sportzpage_path():
     edition = make_minimal_edition()
     html = make_renderer().render(edition)
     assert 'href="https://thedailysportspage.com/subscriber/current/"' in html
-    assert 'href="static/css/daily-sports-page.css?v=20261130-editorial-refresh"' in html
+    assert 'href="static/css/daily-sports-page.css?v=20261207-masthead-font"' in html
     assert 'src="static/js/daily-sports-page.js?v=20260930-postseason-score"' in html
 
 
@@ -425,4 +426,4 @@ def test_lead_story_renders():
     html = renderer.render(edition)
     assert "Yankees Win World Series" in html
     assert "Daily Sports Page Staff" in html
-    assert "daily-sports-page.css?v=20261130-editorial-refresh" in html
+    assert "daily-sports-page.css?v=20261207-masthead-font" in html

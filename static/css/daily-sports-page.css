@@ -5,7 +5,9 @@
   src: url("../fonts/Chomsky.woff2") format("woff2");
   font-style: normal;
   font-weight: 700;
-  font-display: swap;
+  /* Prevent a visible fallback-to-Chomsky swap on the masthead. HTML preloads
+     this face; if it still arrives late, keep the first-paint font instead. */
+  font-display: optional;
 }
 
 /* =========================================================
