@@ -460,7 +460,7 @@ class PuzzleEditionGenerator:
         try:
             historical_editions = []
             if self.history_seed_dir and self.history_seed_dir.exists():
-                for edition_path in sorted(self.history_seed_dir.glob("**/puzzles/edition.json")):
+                for edition_path in sorted(self.history_seed_dir.glob("**/edition.json")):
                     try:
                         historical_editions.append(
                             json.loads(edition_path.read_text(encoding="utf-8"))

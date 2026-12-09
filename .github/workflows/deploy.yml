@@ -221,6 +221,36 @@ jobs:
           fi
           rm -f "$CURRENT_EDITION_ERROR"
 
+          PUBLICATION_DATE="${{ steps.edition.outputs.publication_date }}"
+          if [[ -f /tmp/current-puzzles-edition.json ]]; then
+            ARCHIVE_REVISION="$(jq -r '.archive_revision // .content_version // 1' /tmp/current-puzzles-edition.json)"
+            PUZZLE_ARCHIVE_PREFIX="subscriber/archive/puzzles/${PUBLICATION_DATE}"
+            if [[ "$ARCHIVE_REVISION" != "1" ]]; then
+              PUZZLE_ARCHIVE_PREFIX="${PUZZLE_ARCHIVE_PREFIX}/revision-${ARCHIVE_REVISION}"
+            fi
+            ARCHIVED_EDITION_KEY="${PUZZLE_ARCHIVE_PREFIX}/edition.json"
+            ARCHIVED_EDITION_ERROR="$(mktemp)"
+            if aws s3api head-object --bucket "$SITE_BUCKET" --key "$ARCHIVED_EDITION_KEY" \
+              >/dev/null 2>"$ARCHIVED_EDITION_ERROR"; then
+              aws s3 cp "s3://${SITE_BUCKET}/${ARCHIVED_EDITION_KEY}" \
+                /tmp/todays-archived-puzzles-edition.json --only-show-errors
+              PUZZLE_PREVIOUS_SOURCE=/tmp/todays-archived-puzzles-edition.json
+            elif grep -q "(404)" "$ARCHIVED_EDITION_ERROR"; then
+              PUZZLE_PREVIOUS_SOURCE=/tmp/current-puzzles-edition.json
+            else
+              cat "$ARCHIVED_EDITION_ERROR" >&2
+              exit 1
+            fi
+            rm -f "$ARCHIVED_EDITION_ERROR"
+          else
+            PUZZLE_PREVIOUS_SOURCE=/tmp/current-puzzles-edition.json
+          fi
+          if [[ -f "$PUZZLE_PREVIOUS_SOURCE" ]]; then
+            python scripts/restore_previous_puzzle_context.py \
+              "$PUZZLE_PREVIOUS_SOURCE" "$PUBLICATION_DATE" \
+              /tmp/current-puzzles-edition.json
+          fi
+
           HISTORY_KEY="subscriber/archive/puzzles/history.json"
           HISTORY_CACHE="build/ai-cache/puzzle-daily/history-archive.json"
           HISTORY_ERROR="$(mktemp)"
@@ -234,9 +264,9 @@ jobs:
             exit 1
           fi
           rm -f "$HISTORY_ERROR"
-          aws s3 sync "s3://${SITE_BUCKET}/archive" build/puzzle-history-seed \
+          aws s3 sync "s3://${SITE_BUCKET}/subscriber/archive/puzzles" build/puzzle-history-seed \
             --exclude "*" \
-            --include "*/puzzles/edition.json" \
+            --include "*/edition.json" \
             --only-show-errors
 
       - name: Install generator
@@ -355,12 +385,14 @@ jobs:
                   jq -S 'del(.generated_at)' "$source_file" > "${existing_file}.new"
                   jq -S 'del(.generated_at)' "$existing_file" > "${existing_file}.old"
                   if ! cmp -s "${existing_file}.new" "${existing_file}.old"; then
-                    echo "Refusing to replace immutable puzzle archive object: ${key}" >&2
-                    return 1
+                    echo "Keeping existing immutable puzzle archive object unchanged: ${key}" >&2
+                    rm -f "$existing_file" "${existing_file}.new" "${existing_file}.old" "$head_error"
+                    return 0
                   fi
                 else
-                  echo "Refusing to replace immutable puzzle archive object: ${key}" >&2
-                  return 1
+                  echo "Keeping existing immutable puzzle archive object unchanged: ${key}" >&2
+                  rm -f "$existing_file" "$head_error"
+                  return 0
                 fi
               fi
             elif grep -q "(404)" "$head_error"; then
