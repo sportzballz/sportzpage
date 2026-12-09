@@ -73,3 +73,19 @@ read, selected markets, Eastern time-of-day, device/platform, and coarse locatio
 Each run also creates internal delivery artifacts under `/delivery/current/` for
 a concise HTML digest, full HTML, print-ready HTML, and the public edition URL.
 The separate macOS LaunchAgent continues to publish the SportzBallz edition.
+
+# Publication watchdog
+
+The `thedailysportspage-hourly-publish-watchdog` EventBridge Scheduler schedule
+checks current edition timestamps every hour from 2 AM through 11 PM Eastern.
+If any in-season edition is stale and no deploy run is already queued or active,
+it dispatches `deploy.yml`. The GitHub deployment also dispatches the FUN! art
+workflow on demand if the dated art artifact is missing, so a missed art cron
+cannot strand the publisher.
+
+Terraform creates the schedule disabled. Apply once, then store a fine-grained
+GitHub token scoped only to `sportzballz/sportzpage` with `Actions: write` in
+the secret ARN from the `github_workflow_dispatch_secret_arn` output. Do not put
+the token in Terraform variables, state, source, or chat. After populating the
+secret, apply again with `-var='enable_publish_watchdog=true'` to enable the
+hourly schedule.

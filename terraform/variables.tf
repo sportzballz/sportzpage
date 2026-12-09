@@ -22,6 +22,12 @@ variable "github_repository" {
   default     = "sportzballz/sportzpage"
 }
 
+variable "enable_publish_watchdog" {
+  description = "Enable the hourly publication watchdog after storing its GitHub dispatch token in Secrets Manager."
+  type        = bool
+  default     = false
+}
+
 variable "force_destroy_bucket" {
   description = "Allow Terraform to delete a non-empty origin bucket. Keep false in production."
   type        = bool

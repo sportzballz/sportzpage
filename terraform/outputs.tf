@@ -53,3 +53,8 @@ output "google_play_credentials_secret_arn" {
   description = "Populate this secret with the Google Play Android Publisher service account JSON before enforcing subscriber auth."
   value       = aws_secretsmanager_secret.google_play_credentials.arn
 }
+
+output "github_workflow_dispatch_secret_arn" {
+  description = "Store a fine-grained token with Actions write access to the sportzpage repo in this secret."
+  value       = aws_secretsmanager_secret.github_workflow_dispatch.arn
+}

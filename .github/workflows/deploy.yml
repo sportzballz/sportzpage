@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: read
+  actions: write
   contents: read
   id-token: write
 
@@ -109,7 +109,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT_NAME: tdsp-fun-v8-${{ steps.edition.outputs.publication_date }}
+          EDITION_DATE: ${{ steps.edition.outputs.publication_date }}
         run: |
+          ARTIFACTS="$(gh api \
+            "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=${ARTIFACT_NAME}&per_page=100")"
+          RUN_ID="$(jq -r '.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main") | .workflow_run.id // empty' <<< "$ARTIFACTS" | head -n 1)"
+          if [[ -z "$RUN_ID" ]]; then
+            echo "Today's art artifact is missing; dispatching its generator instead of waiting for cron."
+            gh workflow run prepare-fun-art.yml --ref main -f edition_date="$EDITION_DATE"
+          fi
+
           DEADLINE=$((SECONDS + 5 * 60 * 60))
           while (( SECONDS < DEADLINE )); do
             ARTIFACTS="$(gh api \
