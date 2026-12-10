@@ -374,27 +374,68 @@ class DailyPuzzleContentGenerator:
         signatures = self._historical_text_signatures(history)
         previous_drafts = self._recent_drafts(day, history)
         last_collision = ""
-        for _attempt in range(1, 4):
-            content = self._request_text(day, previous_drafts, last_collision)
-            self._validate_content(content)
-            candidates = self._text_signatures(content)
-            collision = next((value for value in candidates if value in signatures), None)
-            if collision is not None or len(set(candidates)) != len(candidates):
-                last_collision = "This draft repeated prior content: " + self._collision_text(
-                    content, collision
+        attempt = 0
+        while self._retry_art_until_approved or attempt < 3:
+            attempt += 1
+            try:
+                content = self._request_text(day, previous_drafts, last_collision)
+                self._validate_content(content)
+                candidates = self._text_signatures(content)
+                collision = next((value for value in candidates if value in signatures), None)
+                if collision is not None or len(set(candidates)) != len(candidates):
+                    failure = "This draft repeated prior content: " + self._collision_text(
+                        content, collision
+                    )
+                    api_failure = False
+                else:
+                    review = self._review_text(content)
+                    if review["approved"]:
+                        return content
+                    failure = "Copy desk rejected this draft. Fix these issues: " + "; ".join(
+                        review["issues"]
+                    )
+                    api_failure = False
+            except httpx.HTTPStatusError as exc:
+                retryable = exc.response.status_code == 429 or exc.response.status_code >= 500
+                if not self._retry_art_until_approved or not retryable:
+                    raise
+                failure = (
+                    f"OpenAI temporarily returned HTTP {exc.response.status_code}; "
+                    "write a fresh draft when the service is available."
                 )
-                previous_drafts = previous_drafts[-5:]
-                continue
-            review = self._review_text(content)
-            if review["approved"]:
-                return content
-            last_collision = "Copy desk rejected this draft. Fix these issues: " + "; ".join(
-                review["issues"]
-            )
+                api_failure = True
+            except httpx.TransportError as exc:
+                if not self._retry_art_until_approved:
+                    raise
+                failure = f"Temporary OpenAI connection failure: {exc}"
+                api_failure = True
+            except DailyContentError as exc:
+                if (
+                    not self._retry_art_until_approved
+                    or "OPENAI_API_KEY is required" in str(exc)
+                ):
+                    raise
+                failure = f"The draft needs to be regenerated: {exc}"
+                api_failure = False
+
+            last_collision = failure
             previous_drafts = previous_drafts[-5:]
+            if self._retry_art_until_approved:
+                delay = (
+                    min(15 * (2 ** min(attempt - 1, 4)), 300)
+                    if api_failure
+                    else min(attempt * 2, 30)
+                )
+                logger.warning(
+                    "Daily FUN! text attempt %s needs another try: %s; retrying in %s seconds",
+                    attempt,
+                    failure,
+                    delay,
+                )
+                time.sleep(delay)
         raise DailyContentError(
             f"Could not create coherent, non-repeating daily puzzle content for {day} "
-            "after 3 attempts"
+            f"after {attempt} attempts"
         )
 
     def _review_text(self, content: dict[str, Any]) -> dict[str, Any]:

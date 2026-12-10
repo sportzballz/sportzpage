@@ -78,6 +78,45 @@ def test_daily_content_defaults_to_terra_and_sunburst(tmp_path: Path, monkeypatc
         generator.close()
 
 
+def test_prepared_art_mode_keeps_retrying_text_after_three_collisions(
+    tmp_path: Path, monkeypatch
+) -> None:
+    generator = DailyPuzzleContentGenerator(
+        cache_dir=tmp_path,
+        api_key="test",
+        retry_art_until_approved=True,
+    )
+    attempts = []
+    drafts = [
+        {"signature": "repeated"},
+        {"signature": "repeated"},
+        {"signature": "repeated"},
+        {"signature": "fresh"},
+    ]
+    monkeypatch.setattr(
+        generator, "_historical_text_signatures", lambda _history: {"repeated"}
+    )
+    monkeypatch.setattr(generator, "_recent_drafts", lambda _day, _history: [])
+    monkeypatch.setattr(
+        generator, "_request_text", lambda *_args: attempts.append(1) or drafts.pop(0)
+    )
+    monkeypatch.setattr(generator, "_validate_content", lambda _content: None)
+    monkeypatch.setattr(generator, "_text_signatures", lambda content: [content["signature"]])
+    monkeypatch.setattr(generator, "_collision_text", lambda _content, collision: collision or "")
+    monkeypatch.setattr(
+        generator, "_review_text", lambda _content: {"approved": True, "issues": []}
+    )
+    monkeypatch.setattr("src.puzzles.daily_content.time.sleep", lambda _seconds: None)
+
+    try:
+        result = generator._generate_unique_text(date(2026, 12, 10), {})
+    finally:
+        generator.close()
+
+    assert result == {"signature": "fresh"}
+    assert len(attempts) == 4
+
+
 def test_original_joke_library_covers_a_full_year_without_duplicates() -> None:
     jokes = json.loads(JOKE_LIBRARY.read_text(encoding="utf-8"))["jokes"]
     identities = {(joke["setup"].lower(), joke["punchline"].lower()) for joke in jokes}
