@@ -20,13 +20,14 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from src.markets import DEFAULT_MARKET, MARKETS
 from src.puzzles.daily_content import CONTENT_VERSION, SIGNS, DailyPuzzleContentGenerator
+from src.puzzles.sports_quotes import daily_sports_quote
 from src.puzzles.sportzballz import best_daily_pick
 from src.rendering.edition_meta import daypart_edition, format_eastern_time, volume_number
 
 EASTERN = ZoneInfo("America/New_York")
 # Independent from content generation: bump this when the serialized page
 # structure changes so existing immutable archive snapshots remain untouched.
-ARCHIVE_REVISION = 11
+ARCHIVE_REVISION = 12
 
 CHESS_PUZZLES = (
     {
@@ -306,7 +307,9 @@ def _bridge(day: date, previously_used: set[str] | None = None) -> dict[str, Any
     }
 
 
-def _cryptogram(day: date, quote: str) -> dict[str, Any]:
+def _cryptogram(
+    day: date, quote: str, attribution: str = "Daily Sports Page Staff"
+) -> dict[str, Any]:
     rng = random.Random(_seed(day, "cipher"))  # noqa: S311 - reproducible puzzle, not security
     plain = list(string.ascii_uppercase)
     cipher = plain[:]
@@ -319,7 +322,7 @@ def _cryptogram(day: date, quote: str) -> dict[str, Any]:
     return {
         "encoded": encoded,
         "answer": quote.upper(),
-        "attribution": "Daily Sports Page Staff",
+        "attribution": attribution,
         "hint_letter": next(char for char in quote.upper() if char.isalpha()),
         "hint_value": mapping[next(char for char in quote.upper() if char.isalpha())],
     }
@@ -371,7 +374,12 @@ def puzzle_page(
     *,
     used_bridge_deals: set[str] | None = None,
 ) -> dict[str, Any]:
-    cryptogram = _cryptogram(day, str(daily_content["cryptogram"]["quote"]))
+    cryptogram_content = daily_content["cryptogram"]
+    cryptogram = _cryptogram(
+        day,
+        str(cryptogram_content["quote"]),
+        str(cryptogram_content.get("attribution", "Daily Sports Page Staff")),
+    )
     yesterday = None
     if previous_edition:
         try:
@@ -474,12 +482,26 @@ class PuzzleEditionGenerator:
             daily_content, image_path = content_generator.generate(
                 self.edition_date, previous_edition=previous_edition
             )
+            # Prepared FUN! artifacts can predate the sports-quote change. Upgrade
+            # only the cryptogram, retaining the approved art and all other copy.
+            same_day = (
+                previous_edition
+                and str(previous_edition.get("edition_date", ""))[:10] == self.edition_date.isoformat()
+                and int(previous_edition.get("archive_revision", 0)) >= 12
+            )
+            if not same_day and not daily_content["cryptogram"].get("attribution"):
+                history = content_generator._load_history()
+                used = content_generator._historical_text_signatures(history)
+                daily_content["cryptogram"] = daily_sports_quote(self.edition_date, used_signatures=used)
+                content_generator._record(self.edition_date, daily_content, image_path.read_bytes())
             page = puzzle_page(
                 self.edition_date,
                 copy.deepcopy(daily_content),
                 previous_edition,
                 used_bridge_deals=used_bridge_deals,
             )
+            if same_day:
+                page["cryptogram"] = copy.deepcopy(previous_edition["cryptogram"])
             # SportzBallz is an optional live source: a temporary outage must
             # never prevent the rest of the daily FUN! edition from publishing.
             page["sportzballz_pick"] = best_daily_pick(self.edition_date)

@@ -1,0 +1,75 @@
+name: Refresh today's sports cryptogram
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: thedailysportspage-production
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: us-east-1
+      SITE_BUCKET: thedailysportspage-com-716418748259
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.DAILY_SPORTS_PAGE_CLOUDFRONT_ID }}
+      CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::716418748259:role/thedailysportspage-github-deploy
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Install renderer
+        run: python -m pip install .
+      - name: Revise only today's cryptogram
+        run: |
+          set -euo pipefail
+          DAY="$(TZ=America/New_York date +%F)"
+          CURRENT="subscriber/current/puzzles"
+          ARCHIVE="subscriber/archive/puzzles/${DAY}/revision-12"
+          HISTORY="subscriber/archive/puzzles/history.json"
+          mkdir -p work
+          aws s3 cp "s3://${SITE_BUCKET}/${CURRENT}/edition.json" work/edition.json --only-show-errors
+          aws s3 cp "s3://${SITE_BUCKET}/${HISTORY}" work/old-history.json --only-show-errors
+          python -m scripts.refresh_sports_cryptogram --date "$DAY" \
+            --edition work/edition.json --history work/old-history.json --output work/revised
+          if [[ ! -f work/revised/archive.json ]]; then
+            echo 'Today’s cryptogram has already been revised.'
+            exit 0
+          fi
+          IMAGE="sportzballz-${DAY}.png"
+          aws s3 cp "s3://${SITE_BUCKET}/${CURRENT}/${IMAGE}" work/comic.png --only-show-errors
+          # Never overwrite immutable archive objects, even on a retry.
+          immutable_put() {
+            local file="$1" key="$2" type="$3" err
+            err="$(mktemp)"
+            if aws s3api head-object --bucket "$SITE_BUCKET" --key "$key" >/dev/null 2>"$err"; then
+              aws s3 cp "s3://${SITE_BUCKET}/${key}" work/existing --only-show-errors
+              cmp "$file" work/existing || { echo "Archive collision: $key" >&2; exit 1; }
+            elif grep -q '(404)' "$err"; then
+              aws s3api put-object --bucket "$SITE_BUCKET" --key "$key" --body "$file" \
+                --content-type "$type" --cache-control 'public,max-age=31536000,immutable' \
+                --if-none-match '*' >/dev/null
+            else
+              cat "$err" >&2; exit 1
+            fi
+          }
+          immutable_put work/revised/archive.json "${ARCHIVE}/edition.json" application/json
+          immutable_put work/comic.png "${ARCHIVE}/${IMAGE}" image/png
+          aws s3 cp work/revised/history.json "s3://${SITE_BUCKET}/${HISTORY}" \
+            --content-type application/json --cache-control 'no-cache,max-age=0,must-revalidate' --only-show-errors
+          aws s3 cp work/revised/current/edition.json "s3://${SITE_BUCKET}/${CURRENT}/edition.json" \
+            --content-type application/json --cache-control 'public,max-age=60,must-revalidate' --only-show-errors
+          aws s3 cp work/revised/current/index.html "s3://${SITE_BUCKET}/${CURRENT}/index.html" \
+            --content-type text/html --cache-control 'public,max-age=60,must-revalidate' --only-show-errors
+          aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths '/subscriber/current/puzzles/*' '/subscriber/current/puzzles/' >/dev/null

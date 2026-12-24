@@ -16,6 +16,8 @@ from urllib.parse import urljoin
 import httpx
 from PIL import Image, ImageDraw, ImageFont
 
+from src.puzzles.sports_quotes import daily_sports_quote
+
 SIGNS = (
     "Aries",
     "Taurus",
@@ -354,7 +356,10 @@ class DailyPuzzleContentGenerator:
             content = {
                 "edition_date": str(edition["edition_date"])[:10],
                 "content_version": edition.get("content_version"),
-                "cryptogram": {"quote": str(cryptogram["answer"])},
+                "cryptogram": {
+                    "quote": str(cryptogram["answer"]),
+                    "attribution": str(cryptogram.get("attribution", "Daily Sports Page Staff")),
+                },
                 "joke": {
                     "setup": str(edition["joke"]["setup"]),
                     "punchline": str(edition["joke"]["punchline"]),
@@ -390,6 +395,8 @@ class DailyPuzzleContentGenerator:
                 else:
                     review = self._review_text(content)
                     if review["approved"]:
+                        # The cryptogram is editorially sourced, not invented by the model.
+                        content["cryptogram"] = daily_sports_quote(day, used_signatures=signatures)
                         return content
                     failure = "Copy desk rejected this draft. Fix these issues: " + "; ".join(
                         review["issues"]

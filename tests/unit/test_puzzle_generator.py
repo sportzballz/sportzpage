@@ -32,7 +32,7 @@ def test_daily_puzzles_are_deterministic_and_change_by_date() -> None:
     following = puzzle_page(date(2026, 12, 1), _offline_daily_content(date(2026, 12, 1)))
 
     assert first["cryptogram"] == repeated["cryptogram"]
-    assert first["archive_revision"] == 11
+    assert first["archive_revision"] == 12
     assert first["jumble"] == repeated["jumble"]
     assert first["jumble"] != following["jumble"]
     assert first["jumble"]["final_clue"]
@@ -113,7 +113,8 @@ def test_prepared_art_mode_keeps_retrying_text_after_three_collisions(
     finally:
         generator.close()
 
-    assert result == {"signature": "fresh"}
+    assert result["signature"] == "fresh"
+    assert result["cryptogram"]["attribution"]
     assert len(attempts) == 4
 
 
